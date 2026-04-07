@@ -41,16 +41,7 @@ def validate_gui_location(
     ValueError
         If ``value`` has an invalid format.
     """
-    if value is None:
-        return None
-
-    try:
-        x_offset, y_offset = map(int, re.split(r"[;,\-]", value))
-    except Exception:
-        logger.error("GUI location option is invalid.")
-        sys.exit()
-
-    return (x_offset, y_offset)
+    pass
 
 
 global_options = option_group(

@@ -77,40 +77,21 @@ class Window(PygletWindow):
 
     # Delegate event handling to scene.
     def on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> None:
-        super().on_mouse_motion(x, y, dx, dy)
-        point = self.renderer.pixel_coords_to_space_coords(x, y)
-        d_point = self.renderer.pixel_coords_to_space_coords(dx, dy, relative=True)
-        self.renderer.scene.on_mouse_motion(point, d_point)
+        pass
 
     def on_mouse_scroll(self, x: int, y: int, x_offset: float, y_offset: float) -> None:
-        super().on_mouse_scroll(x, y, x_offset, y_offset)
-        point = self.renderer.pixel_coords_to_space_coords(x, y)
-        offset = self.renderer.pixel_coords_to_space_coords(
-            x_offset,
-            y_offset,
-            relative=True,
-        )
-        self.renderer.scene.on_mouse_scroll(point, offset)
+        pass
 
     def on_key_press(self, symbol: int, modifiers: int) -> bool:
-        self.renderer.pressed_keys.add(symbol)
-        event_handled: bool = super().on_key_press(symbol, modifiers)
-        self.renderer.scene.on_key_press(symbol, modifiers)
-        return event_handled
+        pass
 
     def on_key_release(self, symbol: int, modifiers: int) -> None:
-        if symbol in self.renderer.pressed_keys:
-            self.renderer.pressed_keys.remove(symbol)
-        super().on_key_release(symbol, modifiers)
-        self.renderer.scene.on_key_release(symbol, modifiers)
+        pass
 
     def on_mouse_drag(
         self, x: int, y: int, dx: int, dy: int, buttons: int, modifiers: int
     ) -> None:
-        super().on_mouse_drag(x, y, dx, dy, buttons, modifiers)
-        point = self.renderer.pixel_coords_to_space_coords(x, y)
-        d_point = self.renderer.pixel_coords_to_space_coords(dx, dy, relative=True)
-        self.renderer.scene.on_mouse_drag(point, d_point, buttons, modifiers)
+        pass
 
     def find_initial_position(
         self, size: tuple[int, int], monitor: Monitor
@@ -145,11 +126,4 @@ class Window(PygletWindow):
         )
 
     def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
-        super().on_mouse_press(x, y, button, modifiers)
-        point = self.renderer.pixel_coords_to_space_coords(x, y)
-        mouse_button_map = {
-            1: "LEFT",
-            2: "MOUSE",
-            4: "RIGHT",
-        }
-        self.renderer.scene.on_mouse_press(point, mouse_button_map[button], modifiers)
+        pass

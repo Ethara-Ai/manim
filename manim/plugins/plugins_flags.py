@@ -19,8 +19,4 @@ def get_plugins() -> dict[str, Any]:
 
 
 def list_plugins() -> None:
-    console.print("[green bold]Plugins:[/green bold]", justify="left")
-
-    plugins = get_plugins()
-    for plugin_name in plugins:
-        console.print(f" • {plugin_name}")
+    pass

@@ -131,7 +131,7 @@ class ArrowTip(VMobject, metaclass=ConvertToOpenGL):
             array([1.65, 0.  , 0.  ])
 
         """
-        return self.point_from_proportion(0.5)
+        pass
 
     @property
     def tip_point(self) -> Point3D:
@@ -147,11 +147,7 @@ class ArrowTip(VMobject, metaclass=ConvertToOpenGL):
             array([2., 0., 0.])
 
         """
-        # Type inference of extracting an element from a list, is not
-        # supported by numpy, see this numpy issue
-        # https://github.com/numpy/numpy/issues/16544
-        tip_point: Point3D = self.points[0]
-        return tip_point
+        pass
 
     @property
     def vector(self) -> Vector3D:
@@ -167,7 +163,7 @@ class ArrowTip(VMobject, metaclass=ConvertToOpenGL):
             array([0.25, 0.25, 0.  ])
 
         """
-        return self.tip_point - self.base
+        pass
 
     @property
     def tip_angle(self) -> float:
@@ -183,7 +179,7 @@ class ArrowTip(VMobject, metaclass=ConvertToOpenGL):
             True
 
         """
-        return angle_of_vector(self.vector)
+        pass
 
     @property
     def length(self) -> float:
@@ -199,7 +195,7 @@ class ArrowTip(VMobject, metaclass=ConvertToOpenGL):
             0.35
 
         """
-        return float(np.linalg.norm(self.vector))
+        pass
 
 
 class StealthTip(ArrowTip):
@@ -242,7 +238,7 @@ class StealthTip(ArrowTip):
         the triangle encompassing the stealth tip (otherwise,
         the tip is scaled too large).
         """
-        return float(np.linalg.norm(self.vector) * 1.6)
+        pass
 
 
 class ArrowTriangleTip(ArrowTip, Triangle):

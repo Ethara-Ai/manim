@@ -112,19 +112,11 @@ class SingleStringMathTex(SVGMobject):
     @property
     def font_size(self) -> float:
         """The font size of the tex mobject."""
-        return self.height / self.initial_height / SCALE_FACTOR_PER_FONT_POINT
+        pass
 
     @font_size.setter
     def font_size(self, font_val: float) -> None:
-        if font_val <= 0:
-            raise ValueError("font_size must be greater than 0.")
-        elif self.height > 0:
-            # sometimes manim generates a SingleStringMathex mobject with 0 height.
-            # can't be scaled regardless and will error without the elif.
-
-            # scale to a factor of the initial height so that setting
-            # font_size does not depend on current size.
-            self.scale(font_val / self.font_size)
+        pass
 
     def _get_modified_expression(self, tex_string: str) -> str:
         result = tex_string
@@ -208,7 +200,7 @@ class SingleStringMathTex(SVGMobject):
         return self
 
     def get_tex_string(self) -> str:
-        return self.tex_string
+        pass
 
     def init_colors(self, propagate_colors: bool = True) -> Self:
         for submobject in self.submobjects:
@@ -500,20 +492,12 @@ class MathTex(SingleStringMathTex):
     @property
     def _substring_matches(self) -> list[tuple[str, str]]:
         """Return only the 'ss' (substring_to_isolate) matches."""
-        return [
-            (tex, id_)
-            for tex, id_ in self.matched_strings_and_ids
-            if id_.endswith(MATHTEX_SUBSTRING)
-        ]
+        pass
 
     @property
     def _main_matches(self) -> list[tuple[str, str]]:
         """Return only the main tex_string matches."""
-        return [
-            (tex, id_)
-            for tex, id_ in self.matched_strings_and_ids
-            if not id_.endswith(MATHTEX_SUBSTRING)
-        ]
+        pass
 
     def _break_up_by_substrings(self) -> Self:
         """
@@ -537,18 +521,12 @@ class MathTex(SingleStringMathTex):
         return self
 
     def get_part_by_tex(self, tex: str, **kwargs: Any) -> VGroup | None:
-        for tex_str, match_id in self.matched_strings_and_ids:
-            if tex_str == tex:
-                return self.id_to_vgroup_dict[match_id]
-        return None
+        pass
 
     def set_color_by_tex(
         self, tex: str, color: ParsableManimColor, **kwargs: Any
     ) -> Self:
-        for tex_str, match_id in self.matched_strings_and_ids:
-            if tex_str == tex:
-                self.id_to_vgroup_dict[match_id].set_color(color)
-        return self
+        pass
 
     def set_opacity_by_tex(
         self,
@@ -571,12 +549,7 @@ class MathTex(SingleStringMathTex):
             Default None. The opacity to set the remaining tex to.
             If None, then the remaining tex will not be changed
         """
-        if remaining_opacity is not None:
-            self.set_opacity(opacity=remaining_opacity)
-        for tex_str, match_id in self.matched_strings_and_ids:
-            if tex_str == tex:
-                self.id_to_vgroup_dict[match_id].set_opacity(opacity)
-        return self
+        pass
 
     def set_color_by_tex_to_color_map(
         self, texs_to_color_map: dict[str, ParsableManimColor], **kwargs: Any
@@ -588,13 +561,10 @@ class MathTex(SingleStringMathTex):
         return self
 
     def index_of_part(self, part: VMobject) -> int:
-        split_self = self.split()
-        if part not in split_self:
-            raise ValueError("Trying to get index of part not in MathTex")
-        return split_self.index(part)
+        pass
 
     def sort_alphabetically(self) -> None:
-        self.submobjects.sort(key=lambda m: m.get_tex_string())
+        pass
 
 
 class MathTexPart(VMobject, metaclass=ConvertToOpenGL):
@@ -678,22 +648,7 @@ class BulletedList(Tex):
         self.arrange(DOWN, aligned_edge=LEFT, buff=self.buff)
 
     def fade_all_but(self, index_or_string: int | str, opacity: float = 0.5) -> None:
-        arg = index_or_string
-        if isinstance(arg, str):
-            part: VGroup | VMobject | None = self.get_part_by_tex(arg)
-            if part is None:
-                raise Exception(
-                    f"Could not locate part by provided tex string '{arg}'."
-                )
-        elif isinstance(arg, int):
-            part = self.submobjects[arg]
-        else:
-            raise TypeError(f"Expected int or string, got {arg}")
-        for other_part in self.submobjects:
-            if other_part is part:
-                other_part.set_fill(opacity=1)
-            else:
-                other_part.set_fill(opacity=opacity)
+        pass
 
 
 class Title(Tex):

@@ -167,21 +167,19 @@ class Camera:
 
     @property
     def background_color(self) -> ManimColor:
-        return self._background_color
+        pass
 
     @background_color.setter
     def background_color(self, color: ManimColor) -> None:
-        self._background_color = color
-        self.init_background()
+        pass
 
     @property
     def background_opacity(self) -> float:
-        return self._background_opacity
+        pass
 
     @background_opacity.setter
     def background_opacity(self, alpha: float) -> None:
-        self._background_opacity = alpha
-        self.init_background()
+        pass
 
     def type_or_raise(
         self, mobject: Mobject
@@ -212,23 +210,7 @@ class Camera:
         :exc:`TypeError`
             When mobject is not an instance of a class that can be rendered.
         """
-        from ..mobject.types.image_mobject import AbstractImageMobject
-
-        self.display_funcs: dict[
-            type[Mobject], Callable[[list[Mobject], PixelArray], Any]
-        ] = {
-            VMobject: self.display_multiple_vectorized_mobjects,  # type: ignore[dict-item]
-            PMobject: self.display_multiple_point_cloud_mobjects,  # type: ignore[dict-item]
-            AbstractImageMobject: self.display_multiple_image_mobjects,  # type: ignore[dict-item]
-            Mobject: lambda batch, pa: batch,  # Do nothing
-        }
-        # We have to check each type in turn because we are dealing with
-        # super classes.  For example, if square = Square(), then
-        # type(square) != VMobject, but isinstance(square, VMobject) == True.
-        for _type in self.display_funcs:
-            if isinstance(mobject, _type):
-                return _type
-        raise TypeError(f"Displaying an object of class {_type} is not supported")
+        pass
 
     def reset_pixel_shape(self, new_height: float, new_width: float) -> None:
         """This method resets the height and width
@@ -383,7 +365,7 @@ class Camera:
         convert_from_floats
             Whether or not to convert floats values to proper RGB valid ones, by default False
         """
-        self.background = self.convert_pixel_array(pixel_array, convert_from_floats)
+        pass
 
     # TODO, this should live in utils, not as a method of Camera
     def make_background_from_func(
@@ -405,12 +387,7 @@ class Camera:
         np.array
             The pixel array which can then be passed to set_background.
         """
-        logger.info("Starting set_background")
-        coords = self.get_coords_of_all_pixels()
-        new_background = np.apply_along_axis(coords_to_colors_func, 2, coords)
-        logger.info("Ending set_background")
-
-        return self.convert_pixel_array(new_background, convert_from_floats=True)
+        pass
 
     def set_background_from_func(
         self, coords_to_colors_func: Callable[[np.ndarray], np.ndarray]
@@ -426,7 +403,7 @@ class Camera:
             The function whose input is an (x,y) pair of coordinates and
             whose return values must be the colors for that point
         """
-        self.set_background(self.make_background_from_func(coords_to_colors_func))
+        pass
 
     def reset(self) -> Self:
         """Resets the camera's pixel array
@@ -496,18 +473,7 @@ class Camera:
         bool
             True if in frame, False otherwise.
         """
-        fc = self.frame_center
-        fh = self.frame_height
-        fw = self.frame_width
-        return not reduce(
-            op.or_,
-            [
-                mobject.get_right()[0] < fc[0] - fw / 2,
-                mobject.get_bottom()[1] > fc[1] + fh / 2,
-                mobject.get_left()[0] > fc[0] + fw / 2,
-                mobject.get_top()[1] < fc[1] - fh / 2,
-            ],
-        )
+        pass
 
     def capture_mobject(self, mobject: Mobject, **kwargs: Any) -> None:
         """Capture mobjects by storing it in :attr:`pixel_array`.
@@ -574,7 +540,7 @@ class Camera:
         cairo.Context
             The cached cairo context.
         """
-        return self.pixel_array_to_cairo_context.get(id(pixel_array), None)
+        pass
 
     def cache_cairo_context(self, pixel_array: PixelArray, ctx: cairo.Context) -> None:
         """Caches the passed Pixel array into a Cairo Context
@@ -586,7 +552,7 @@ class Camera:
         ctx
             The context to cache it into.
         """
-        self.pixel_array_to_cairo_context[id(pixel_array)] = ctx
+        pass
 
     def get_cairo_context(self, pixel_array: PixelArray) -> cairo.Context:
         """Returns the cairo context for a pixel array after
@@ -604,34 +570,7 @@ class Camera:
         cairo.Context
             The cairo context of the pixel array.
         """
-        cached_ctx = self.get_cached_cairo_context(pixel_array)
-        if cached_ctx:
-            return cached_ctx
-        pw = self.pixel_width
-        ph = self.pixel_height
-        fw = self.frame_width
-        fh = self.frame_height
-        fc = self.frame_center
-        surface = cairo.ImageSurface.create_for_data(
-            pixel_array.data,
-            cairo.FORMAT_ARGB32,
-            pw,
-            ph,
-        )
-        ctx = cairo.Context(surface)
-        ctx.scale(pw, ph)
-        ctx.set_matrix(
-            cairo.Matrix(
-                (pw / fw),
-                0,
-                0,
-                -(ph / fh),
-                (pw / 2) - fc[0] * (pw / fw),
-                (ph / 2) + fc[1] * (ph / fh),
-            ),
-        )
-        self.cache_cairo_context(pixel_array, ctx)
-        return ctx
+        pass
 
     def display_multiple_vectorized_mobjects(
         self, vmobjects: list[VMobject], pixel_array: PixelArray
@@ -645,17 +584,7 @@ class Camera:
         pixel_array
             The pixel array
         """
-        if len(vmobjects) == 0:
-            return
-        batch_image_pairs = it.groupby(vmobjects, lambda vm: vm.get_background_image())
-        for image, batch in batch_image_pairs:
-            if image:
-                self.display_multiple_background_colored_vmobjects(batch, pixel_array)
-            else:
-                self.display_multiple_non_background_colored_vmobjects(
-                    batch,
-                    pixel_array,
-                )
+        pass
 
     def display_multiple_non_background_colored_vmobjects(
         self, vmobjects: Iterable[VMobject], pixel_array: PixelArray
@@ -670,9 +599,7 @@ class Camera:
         pixel_array
             The Pixel array to add the VMobjects to.
         """
-        ctx = self.get_cairo_context(pixel_array)
-        for vmobject in vmobjects:
-            self.display_vectorized(vmobject, ctx)
+        pass
 
     def display_vectorized(self, vmobject: VMobject, ctx: cairo.Context) -> Self:
         """Displays a VMobject in the cairo context
@@ -689,11 +616,7 @@ class Camera:
         Camera
             The camera object
         """
-        self.set_cairo_context_path(ctx, vmobject)
-        self.apply_stroke(ctx, vmobject, background=True)
-        self.apply_fill(ctx, vmobject)
-        self.apply_stroke(ctx, vmobject)
-        return self
+        pass
 
     def set_cairo_context_path(self, ctx: cairo.Context, vmobject: VMobject) -> Self:
         """Sets a path for the cairo context with the vmobject passed
@@ -710,24 +633,7 @@ class Camera:
         Camera
             Camera object after setting cairo_context_path
         """
-        points = self.transform_points_pre_display(vmobject, vmobject.points)
-        # TODO, shouldn't this be handled in transform_points_pre_display?
-        # points = points - self.get_frame_center()
-        if len(points) == 0:
-            return self
-
-        ctx.new_path()
-        subpaths = vmobject.gen_subpaths_from_points_2d(points)
-        for subpath in subpaths:
-            quads = vmobject.gen_cubic_bezier_tuples_from_points(subpath)
-            ctx.new_sub_path()
-            start = subpath[0]
-            ctx.move_to(*start[:2])
-            for _p0, p1, p2, p3 in quads:
-                ctx.curve_to(*p1[:2], *p2[:2], *p3[:2])
-            if vmobject.consider_points_equals_2d(subpath[0], subpath[-1]):
-                ctx.close_path()
-        return self
+        pass
 
     def set_cairo_context_color(
         self, ctx: cairo.Context, rgbas: FloatRGBALike_Array, vmobject: VMobject
@@ -748,19 +654,7 @@ class Camera:
         Camera
             The camera object
         """
-        if len(rgbas) == 1:
-            # Use reversed rgb because cairo surface is
-            # encodes it in reverse order
-            ctx.set_source_rgba(*rgbas[0][2::-1], rgbas[0][3])
-        else:
-            points = vmobject.get_gradient_start_and_end_points()
-            points = self.transform_points_pre_display(vmobject, points)
-            pat = cairo.LinearGradient(*it.chain(*(point[:2] for point in points)))
-            offsets = np.linspace(0, 1, len(rgbas))
-            for rgba, offset in zip(rgbas, offsets, strict=True):
-                pat.add_color_stop_rgba(offset, *rgba[2::-1], rgba[3])
-            ctx.set_source(pat)
-        return self
+        pass
 
     def apply_fill(self, ctx: cairo.Context, vmobject: VMobject) -> Self:
         """Fills the cairo context
@@ -777,9 +671,7 @@ class Camera:
         Camera
             The camera object.
         """
-        self.set_cairo_context_color(ctx, self.get_fill_rgbas(vmobject), vmobject)
-        ctx.fill_preserve()
-        return self
+        pass
 
     def apply_stroke(
         self, ctx: cairo.Context, vmobject: VMobject, background: bool = False
@@ -801,26 +693,7 @@ class Camera:
         Camera
             The camera object with the stroke applied.
         """
-        width = vmobject.get_stroke_width(background)
-        if width == 0:
-            return self
-        self.set_cairo_context_color(
-            ctx,
-            self.get_stroke_rgbas(vmobject, background=background),
-            vmobject,
-        )
-        ctx.set_line_width(
-            width
-            * self.cairo_line_width_multiple
-            * (self.frame_width / self.frame_width),
-            # This ensures lines have constant width as you zoom in on them.
-        )
-        if vmobject.joint_type != LineJointType.AUTO:
-            ctx.set_line_join(LINE_JOIN_MAP[vmobject.joint_type])
-        if vmobject.cap_style != CapStyleType.AUTO:
-            ctx.set_line_cap(CAP_STYLE_MAP[vmobject.cap_style])
-        ctx.stroke_preserve()
-        return self
+        pass
 
     def get_stroke_rgbas(
         self, vmobject: VMobject, background: bool = False
@@ -870,11 +743,7 @@ class Camera:
             Object that displays VMobjects that have the same color
             as the background.
         """
-        if self.background_colored_vmobject_displayer is None:
-            self.background_colored_vmobject_displayer = (
-                BackgroundColoredVMobjectDisplayer(self)
-            )
-        return self.background_colored_vmobject_displayer
+        pass
 
     def display_multiple_background_colored_vmobjects(
         self, cvmobjects: Iterable[VMobject], pixel_array: PixelArray
@@ -893,10 +762,7 @@ class Camera:
         Camera
             The camera object.
         """
-        displayer = self.get_background_colored_vmobject_displayer()
-        cvmobject_pixel_array = displayer.display(*cvmobjects)
-        self.overlay_rgba_array(pixel_array, cvmobject_pixel_array)
-        return self
+        pass
 
     # Methods for other rendering
 
@@ -915,14 +781,7 @@ class Camera:
         pixel_array
             The pixel array to modify.
         """
-        for pmobject in pmobjects:
-            self.display_point_cloud(
-                pmobject,
-                pmobject.points,
-                pmobject.rgbas,
-                self.adjusted_thickness(pmobject.stroke_width),
-                pixel_array,
-            )
+        pass
 
     def display_point_cloud(
         self,
@@ -950,32 +809,7 @@ class Camera:
             The pixel array to modify.
 
         """
-        if len(points) == 0:
-            return
-        pixel_coords = self.points_to_pixel_coords(pmobject, points)
-        pixel_coords = self.thickened_coordinates(pixel_coords, thickness)
-        rgba_len = pixel_array.shape[2]
-
-        rgbas = (self.rgb_max_val * rgbas).astype(self.pixel_array_dtype)
-        target_len = len(pixel_coords)
-        factor = target_len // len(rgbas)
-        rgbas = np.array([rgbas] * factor).reshape((target_len, rgba_len))
-
-        on_screen_indices = self.on_screen_pixels(pixel_coords)
-        pixel_coords = pixel_coords[on_screen_indices]
-        rgbas = rgbas[on_screen_indices]
-
-        ph = self.pixel_height
-        pw = self.pixel_width
-
-        flattener = np.array([1, pw], dtype="int")
-        flattener = flattener.reshape((2, 1))
-        indices = np.dot(pixel_coords, flattener)[:, 0]
-        indices = indices.astype("int")
-
-        new_pa = pixel_array.reshape((ph * pw, rgba_len))
-        new_pa[indices] = rgbas
-        pixel_array[:, :] = new_pa.reshape((ph, pw, rgba_len))
+        pass
 
     def display_multiple_image_mobjects(
         self,
@@ -991,8 +825,7 @@ class Camera:
         pixel_array
             The pixel array to modify.
         """
-        for image_mobject in image_mobjects:
-            self.display_image_mobject(image_mobject, pixel_array)
+        pass
 
     def display_image_mobject(
         self, image_mobject: AbstractImageMobject, pixel_array: np.ndarray
@@ -1006,105 +839,7 @@ class Camera:
         pixel_array
             The pixel array to put the :class:`~.ImageMobject` in.
         """
-        sub_image = Image.fromarray(image_mobject.get_pixel_array(), mode="RGBA")
-        original_coords = np.array(
-            [
-                [0, 0],
-                [sub_image.width, 0],
-                [0, sub_image.height],
-                [sub_image.width, sub_image.height],
-            ]
-        )
-        target_coords = self.points_to_subpixel_coords(
-            image_mobject, image_mobject.points
-        )
-        int_target_coords = target_coords.astype(np.int64)
-
-        # Temporarily translate target coords to upper left corner to calculate the
-        # smallest possible size for the target image.
-        shift_vector = np.array(
-            [
-                min(*[x for x, y in int_target_coords]),
-                min(*[y for x, y in int_target_coords]),
-            ]
-        )
-        target_coords -= shift_vector
-        int_target_coords -= shift_vector
-        target_size = (
-            max(*[x for x, y in int_target_coords]),
-            max(*[y for x, y in int_target_coords]),
-        )
-
-        # Check that the quadrilateral of the transformed image can actually contain any
-        # pixels by checking that its height from the longest side is longer than 0.5 pixels.
-        # If it's not, do not render the image. Otherwise, the perspective transform
-        # coefficients below might have broken values due to the extreme distortion (for
-        # example, when the image is perpendicular to the camera).
-        ordered_vertices = [target_coords[i] for i in (0, 1, 3, 2)]
-        sides = [ordered_vertices[(i + 1) % 4] - ordered_vertices[i] for i in range(4)]
-        side_lengths_in_pixels = np.linalg.norm(sides, axis=1)
-
-        longest_side_index = np.argmax(side_lengths_in_pixels)
-        longest_side = sides[longest_side_index]
-        longest_side_length_in_pixels = side_lengths_in_pixels[longest_side_index]
-        if longest_side_length_in_pixels == 0:
-            return
-
-        previous_side = sides[(longest_side_index - 1) % 4]
-        next_side = sides[(longest_side_index - 1) % 4]
-
-        # height = area / base
-        h1 = abs(cross2d(longest_side, previous_side)) / longest_side_length_in_pixels
-        h2 = abs(cross2d(longest_side, next_side)) / longest_side_length_in_pixels
-        height_from_longest_side_in_pixels = max(h1, h2)
-
-        if height_from_longest_side_in_pixels < 0.5:
-            return
-
-        # Use PIL.Image.Image.transform() to apply a perspective transform to the image.
-        # The transform coefficients must be calculated. The following is adapted from:
-        # https://pc-pillow.readthedocs.io/en/latest/Image_class/Image_transform.html#transform-perspective-coefficients
-        # https://stackoverflow.com/questions/14177744/how-does-perspective-transformation-work-in-pil
-        # The derivation can be found here:
-        # https://web.archive.org/web/20150222120106/xenia.media.mit.edu/~cwren/interpolator/
-        homography_matrix = []
-        for (x, y), (X, Y) in zip(target_coords, original_coords, strict=True):
-            homography_matrix.append([x, y, 1, 0, 0, 0, -X * x, -X * y])
-            homography_matrix.append([0, 0, 0, x, y, 1, -Y * x, -Y * y])
-
-        A = np.array(homography_matrix, dtype=np.float64)
-        b = original_coords.reshape(8).astype(np.float64)
-
-        try:
-            transform_coefficients = np.linalg.solve(A, b)
-        except np.linalg.LinAlgError:
-            # The matrix A might be singular if three points are collinear.
-            # In this case, do nothing and return.
-            return
-
-        sub_image = sub_image.transform(
-            size=target_size,  # Use the smallest possible size for speed.
-            method=Image.Transform.PERSPECTIVE,
-            data=transform_coefficients,
-            resample=image_mobject.resampling_algorithm,
-        )
-
-        # Paste into an image as large as the camera's pixel array.
-        full_image = Image.fromarray(
-            np.zeros((self.pixel_height, self.pixel_width)),
-            mode="RGBA",
-        )
-        full_image.paste(
-            sub_image,
-            box=(
-                shift_vector[0],
-                shift_vector[1],
-                shift_vector[0] + target_size[0],
-                shift_vector[1] + target_size[1],
-            ),
-        )
-        # Paint on top of existing pixel array.
-        self.overlay_PIL_image(pixel_array, full_image)
+        pass
 
     def overlay_rgba_array(
         self, pixel_array: np.ndarray, new_array: np.ndarray
@@ -1118,7 +853,7 @@ class Camera:
         new_array
             The new pixel array to overlay.
         """
-        self.overlay_PIL_image(pixel_array, self.get_image(new_array))
+        pass
 
     def overlay_PIL_image(self, pixel_array: np.ndarray, image: Image) -> None:
         """Overlays a PIL image on the passed pixel array.
@@ -1130,10 +865,7 @@ class Camera:
         image
             The Image to overlay.
         """
-        pixel_array[:, :] = np.array(
-            Image.alpha_composite(self.get_image(pixel_array), image),
-            dtype="uint8",
-        )
+        pass
 
     def adjust_out_of_range_points(self, points: np.ndarray) -> np.ndarray:
         """If any of the points in the passed array are out of
@@ -1149,20 +881,7 @@ class Camera:
         np.array
             The adjusted points.
         """
-        if not np.any(points > self.max_allowable_norm):
-            return points
-        norms = np.apply_along_axis(np.linalg.norm, 1, points)
-        violator_indices = norms > self.max_allowable_norm
-        violators = points[violator_indices, :]
-        violator_norms = norms[violator_indices]
-        reshaped_norms = np.repeat(
-            violator_norms.reshape((len(violator_norms), 1)),
-            points.shape[1],
-            1,
-        )
-        rescaled = self.max_allowable_norm * violators / reshaped_norms
-        points[violator_indices] = rescaled
-        return points
+        pass
 
     def transform_points_pre_display(
         self,
@@ -1173,11 +892,7 @@ class Camera:
 
         # Subclasses (like ThreeDCamera) may want to
         # adjust points further before they're shown
-        if not np.all(np.isfinite(points)):
-            # TODO, print some kind of warning about
-            # mobject having invalid points?
-            points = np.zeros((1, 3))
-        return points
+        pass
 
     def points_to_subpixel_coords(
         self,
@@ -1186,31 +901,14 @@ class Camera:
     ) -> npt.NDArray[
         ManimFloat
     ]:  # TODO: Write more detailed docstrings for this method.
-        points = self.transform_points_pre_display(mobject, points)
-        shifted_points = points - self.frame_center
-
-        result = np.zeros((len(points), 2))
-        pixel_height = self.pixel_height
-        pixel_width = self.pixel_width
-        frame_height = self.frame_height
-        frame_width = self.frame_width
-        width_mult = pixel_width / frame_width
-        width_add = pixel_width / 2
-        height_mult = pixel_height / frame_height
-        height_add = pixel_height / 2
-        # Flip on y-axis as you go
-        height_mult *= -1
-
-        result[:, 0] = shifted_points[:, 0] * width_mult + width_add
-        result[:, 1] = shifted_points[:, 1] * height_mult + height_add
-        return result
+        pass
 
     def points_to_pixel_coords(
         self,
         mobject: Mobject,
         points: Point3D_Array,
     ) -> npt.NDArray[ManimInt]:  # TODO: Write more detailed docstrings for this method.
-        return self.points_to_subpixel_coords(mobject, points).astype(np.int64)
+        pass
 
     def on_screen_pixels(self, pixel_coords: np.ndarray) -> PixelArray:
         """Returns array of pixels that are on the screen from a given
@@ -1226,15 +924,7 @@ class Camera:
         np.array
             The pixel coords on screen.
         """
-        return reduce(
-            op.and_,
-            [
-                pixel_coords[:, 0] >= 0,
-                pixel_coords[:, 0] < self.pixel_width,
-                pixel_coords[:, 1] >= 0,
-                pixel_coords[:, 1] < self.pixel_height,
-            ],
-        )
+        pass
 
     def adjusted_thickness(self, thickness: float) -> float:
         """Computes the adjusted stroke width for a zoomed camera.
@@ -1250,11 +940,7 @@ class Camera:
             The adjusted stroke width that reflects zooming in with
             the camera.
         """
-        # TODO: This seems...unsystematic
-        big_sum: float = op.add(config["pixel_height"], config["pixel_width"])
-        this_sum: float = op.add(self.pixel_height, self.pixel_width)
-        factor = big_sum / this_sum
-        return 1 + (thickness - 1) * factor
+        pass
 
     def get_thickening_nudges(self, thickness: float) -> PixelArray:
         """Determine a list of vectors used to nudge
@@ -1269,9 +955,7 @@ class Camera:
         np.array
 
         """
-        thickness = int(thickness)
-        _range = list(range(-thickness // 2 + 1, thickness // 2 + 1))
-        return np.array(list(it.product(_range, _range)))
+        pass
 
     def thickened_coordinates(
         self, pixel_coords: np.ndarray, thickness: float
@@ -1291,10 +975,7 @@ class Camera:
         np.array
             Array of thickened pixel coords.
         """
-        nudges = self.get_thickening_nudges(thickness)
-        pixel_coords = np.array([pixel_coords + nudge for nudge in nudges])
-        size = pixel_coords.size
-        return pixel_coords.reshape((size // 2, 2))
+        pass
 
     # TODO, reimplement using cairo matrix
     def get_coords_of_all_pixels(self) -> PixelArray:
@@ -1305,30 +986,7 @@ class Camera:
         np.ndarray
             The array of cartesian coordinates.
         """
-        # These are in x, y order, to help me keep things straight
-        full_space_dims = np.array([self.frame_width, self.frame_height])
-        full_pixel_dims = np.array([self.pixel_width, self.pixel_height])
-
-        # These are addressed in the same y, x order as in pixel_array, but the values in them
-        # are listed in x, y order
-        uncentered_pixel_coords = np.indices([self.pixel_height, self.pixel_width])[
-            ::-1
-        ].transpose(1, 2, 0)
-        uncentered_space_coords = (
-            uncentered_pixel_coords * full_space_dims
-        ) / full_pixel_dims
-        # Could structure above line's computation slightly differently, but figured (without much
-        # thought) multiplying by frame_shape first, THEN dividing by pixel_shape, is probably
-        # better than the other order, for avoiding underflow quantization in the division (whereas
-        # overflow is unlikely to be a problem)
-
-        centered_space_coords = uncentered_space_coords - (full_space_dims / 2)
-
-        # Have to also flip the y coordinates to account for pixel array being listed in
-        # top-to-bottom order, opposite of screen coordinate convention
-        centered_space_coords = centered_space_coords * (1, -1)
-
-        return centered_space_coords
+        pass
 
 
 # NOTE: The methods of the following class have not been mentioned outside of their definitions.
@@ -1377,10 +1035,7 @@ class BackgroundColoredVMobjectDisplayer:
         np.array
             The numpy pixel array of the resized background.
         """
-        image = Image.fromarray(background_array)
-        image = image.convert(mode)
-        resized_image = image.resize((new_width, new_height))
-        return np.array(resized_image)
+        pass
 
     def resize_background_array_to_match(
         self, background_array: PixelArray, pixel_array: PixelArray
@@ -1399,9 +1054,7 @@ class BackgroundColoredVMobjectDisplayer:
         np.array
             The resized background array.
         """
-        height, width = pixel_array.shape[:2]
-        mode = "RGBA" if pixel_array.shape[2] == 4 else "RGB"
-        return self.resize_background_array(background_array, width, height, mode)
+        pass
 
     def get_background_array(
         self, image: Image.Image | pathlib.Path | str
@@ -1418,21 +1071,7 @@ class BackgroundColoredVMobjectDisplayer:
         np.ndarray
             The pixel array of the image.
         """
-        image_key = str(image)
-
-        if image_key in self.file_name_to_pixel_array_map:
-            return self.file_name_to_pixel_array_map[image_key]
-        if isinstance(image, str):
-            full_path = get_full_raster_image_path(image)
-            image = Image.open(full_path)
-        back_array = np.array(image)
-
-        pixel_array = self.pixel_array
-        if not np.all(pixel_array.shape == back_array.shape):
-            back_array = self.resize_background_array_to_match(back_array, pixel_array)
-
-        self.file_name_to_pixel_array_map[image_key] = back_array
-        return back_array
+        pass
 
     def display(self, *cvmobjects: VMobject) -> PixelArray | None:
         """Displays the colored VMobjects.
@@ -1447,22 +1086,4 @@ class BackgroundColoredVMobjectDisplayer:
         np.array
             The pixel array with the `cvmobjects` displayed.
         """
-        batch_image_pairs = it.groupby(cvmobjects, lambda cv: cv.get_background_image())
-        curr_array = None
-        for image, batch in batch_image_pairs:
-            background_array = self.get_background_array(image)
-            pixel_array = self.pixel_array
-            self.camera.display_multiple_non_background_colored_vmobjects(
-                batch,
-                pixel_array,
-            )
-            new_array = np.array(
-                (background_array * pixel_array.astype("float") / 255),
-                dtype=self.camera.pixel_array_dtype,
-            )
-            if curr_array is None:
-                curr_array = new_array
-            else:
-                curr_array = np.maximum(curr_array, new_array)
-            self.reset_pixel_array()
-        return curr_array
+        pass

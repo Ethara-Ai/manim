@@ -167,15 +167,11 @@ def make_tex_compilation_command(
 
 
 def insight_inputenc_error(matching: Match[str]) -> Generator[str]:
-    code_point = chr(int(matching[1], 16))
-    name = unicodedata.name(code_point)
-    yield f"TexTemplate does not support character '{name}' (U+{matching[1]})."
-    yield "See the documentation for manim.mobject.svg.tex_mobject for details on using a custom TexTemplate."
+    pass
 
 
 def insight_package_not_found_error(matching: Match[str]) -> Generator[str]:
-    yield f"You do not have package {matching[1]} installed."
-    yield f"Install {matching[1]} it using your LaTeX package manager, or check for typos."
+    pass
 
 
 def compile_tex(tex_file: Path, tex_compiler: str, output_format: str) -> Path:

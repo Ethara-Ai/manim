@@ -245,8 +245,7 @@ def deprecated(
             The return value of the given callable when being passed the given
             arguments.
         """
-        logger.warning(warning_msg())
-        return func(*args, **kwargs)
+        pass
 
     if type(func).__name__ != "function":
         deprecate_docs(func)
@@ -524,11 +523,6 @@ def deprecated_params(
             arguments.
 
         """
-        used = [param for param in params if param in kwargs]
-
-        if len(used) > 0:
-            logger.warning(warning_msg(func, used))
-            redirect_params(kwargs, used)
-        return func(*args, **kwargs)
+        pass
 
     return decorator(deprecate_params)  # type: ignore[return-value]

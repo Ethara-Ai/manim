@@ -95,13 +95,7 @@ def affects_shader_info_id(
     func: Callable[[OpenGLMobject], OpenGLMobject],
 ) -> Callable[[OpenGLMobject], OpenGLMobject]:
     @wraps(func)
-    def wrapper(self: OpenGLMobject) -> OpenGLMobject:
-        for mob in self.get_family():
-            func(mob)
-            mob.refresh_shader_wrapper_id()
-        return self
-
-    return wrapper
+    pass
 
 
 __all__ = ["OpenGLMobject", "OpenGLGroup", "OpenGLPoint", "_AnimationBuilder"]
@@ -350,12 +344,7 @@ class OpenGLMobject:
                     Text.set_default(color=WHITE)
 
         """
-        if kwargs:
-            # Apparently mypy does not correctly understand `partialmethod`:
-            #   see https://github.com/python/mypy/issues/8619
-            cls.__init__ = partialmethod(cls.__init__, **kwargs)  # type: ignore[assignment]
-        else:
-            cls.__init__ = cls._original__init__
+        pass
 
     def init_data(self) -> None:
         """Initializes the ``points``, ``bounding_box`` and ``rgbas`` attributes and groups them into self.data.
@@ -409,10 +398,7 @@ class OpenGLMobject:
 
 
         """
-        for attr, value in kwargs.items():
-            setattr(self, attr, value)
-
-        return self
+        pass
 
     def set_data(self, data: dict[str, Any]) -> Self:
         for key in data:
@@ -512,7 +498,7 @@ class OpenGLMobject:
              :class:`~.ValueTracker` with updaters instead.
 
         """
-        return _AnimationBuilder(self)
+        pass
 
     @property
     def width(self) -> float:
@@ -543,13 +529,12 @@ class OpenGLMobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the X dimension
-        return self.length_over_dim(0)
+        pass
 
     # Only these methods should directly affect points
     @width.setter
     def width(self, value: float) -> None:
-        self.rescale_to_fit(value, 0, stretch=False)
+        pass
 
     @property
     def height(self) -> float:
@@ -580,12 +565,11 @@ class OpenGLMobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the Y dimension
-        return self.length_over_dim(1)
+        pass
 
     @height.setter
     def height(self, value: float) -> None:
-        self.rescale_to_fit(value, 1, stretch=False)
+        pass
 
     @property
     def depth(self) -> float:
@@ -600,12 +584,11 @@ class OpenGLMobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the Z dimension
-        return self.length_over_dim(2)
+        pass
 
     @depth.setter
     def depth(self, value: float) -> None:
-        self.rescale_to_fit(value, 2, stretch=False)
+        pass
 
     def resize_points(
         self,
@@ -669,7 +652,7 @@ class OpenGLMobject:
                     self.wait()
 
         """
-        return self.point_from_proportion(0.5)
+        pass
 
     # TODO: name is inconsistent with Mobject.apply_points_function_about_point()
     def apply_points_function(
@@ -779,11 +762,7 @@ class OpenGLMobject:
     def is_point_touching(
         self, point: Point3DLike, buff: float = MED_SMALL_BUFF
     ) -> bool:
-        bb = self.get_bounding_box()
-        mins = bb[0] - buff
-        maxs = bb[2] + buff
-        rv: bool = (point >= mins).all() and (point <= maxs).all()
-        return rv
+        pass
 
     # Family matters
 
@@ -1022,13 +1001,7 @@ class OpenGLMobject:
         return self
 
     def replace_submobject(self, index: int, new_submob: OpenGLMobject) -> Self:
-        self._assert_valid_submobjects([new_submob])
-        old_submob = self.submobjects[index]
-        if self in old_submob.parents:
-            old_submob.parents.remove(self)
-        self.submobjects[index] = new_submob
-        self.assemble_family()
-        return self
+        pass
 
     # Submobject organization
 
@@ -1347,15 +1320,11 @@ class OpenGLMobject:
         Returns a new mobject containing multiple copies of this one
         arranged in a grid
         """
-        grid = self.duplicate(n_rows * n_cols)
-        grid.arrange_in_grid(n_rows, n_cols, **kwargs)
-        if height is not None:
-            grid.set_height(height)
-        return grid
+        pass
 
     def duplicate(self, n: int) -> OpenGLGroup:
         """Returns an :class:`~.OpenGLGroup` containing ``n`` copies of the mobject."""
-        return self.get_group_class()(*[self.copy() for _ in range(n)])
+        pass
 
     def sort(
         self,
@@ -1385,12 +1354,7 @@ class OpenGLMobject:
                     s2.shift(DOWN)
                     self.play(Write(s), Write(s2))
         """
-        if recurse:
-            for submob in self.submobjects:
-                submob.shuffle(recurse=True)
-        random.shuffle(self.submobjects)
-        self.assemble_family()
-        return self
+        pass
 
     def invert(self, recursive: bool = False) -> Self:
         """Inverts the list of :attr:`submobjects`.
@@ -1533,7 +1497,7 @@ class OpenGLMobject:
         return self
 
     def get_time_based_updaters(self) -> Sequence[_TimeBasedUpdater]:
-        return self.time_based_updaters
+        pass
 
     def has_time_based_updater(self) -> bool:
         return len(self.time_based_updaters) > 0
@@ -1693,7 +1657,7 @@ class OpenGLMobject:
         return self
 
     def rotate_about_origin(self, angle: float, axis: Vector3DLike = OUT) -> Self:
-        return self.rotate(angle, axis, about_point=ORIGIN)
+        pass
 
     def rotate(
         self,
@@ -1736,20 +1700,16 @@ class OpenGLMobject:
             kwargs["about_point"] = ORIGIN
 
         def multi_mapping_function(points: Point3D_Array) -> Point3D_Array:
-            result: Point3D_Array = np.apply_along_axis(function, 1, points)
-            return result
+            pass
 
         self.apply_points_function(multi_mapping_function, **kwargs)
         return self
 
     def apply_function_to_position(self, function: MappingFunction) -> Self:
-        self.move_to(function(self.get_center()))
-        return self
+        pass
 
     def apply_function_to_submobject_positions(self, function: MappingFunction) -> Self:
-        for submob in self.submobjects:
-            submob.apply_function_to_position(function)
-        return self
+        pass
 
     def apply_matrix(self, matrix: MatrixMN, **kwargs: Any) -> Self:
         # Default to applying matrix about the origin, not mobjects center
@@ -1793,9 +1753,7 @@ class OpenGLMobject:
         """
 
         def R3_func(point: Point3D) -> Point3D:
-            x, y, z = point
-            xy_complex = function(complex(x, y))
-            return np.array([xy_complex.real, xy_complex.imag, z])
+            pass
 
         return self.apply_function(R3_func, **kwargs)
 
@@ -1816,19 +1774,7 @@ class OpenGLMobject:
         axis: Vector3DLike = DOWN,
         wag_factor: float = 1.0,
     ) -> Self:
-        for mob in self.family_members_with_points():
-            alphas = np.dot(mob.points, np.transpose(axis))
-            alphas -= min(alphas)
-            alphas /= max(alphas)
-            alphas = alphas**wag_factor
-            mob.set_points(
-                mob.points
-                + np.dot(
-                    alphas.reshape((len(alphas), 1)),
-                    np.array(direction).reshape((1, mob.dim)),
-                ),
-            )
-        return self
+        pass
 
     # Positioning methods
 
@@ -1927,30 +1873,13 @@ class OpenGLMobject:
         return self
 
     def shift_onto_screen(self, **kwargs: Any) -> Self:
-        space_lengths: list[float] = [
-            config["frame_x_radius"],
-            config["frame_y_radius"],
-        ]
-        for vect in UP, DOWN, LEFT, RIGHT:
-            dim = np.argmax(np.abs(vect))
-            buff: float = kwargs.get("buff", DEFAULT_MOBJECT_TO_EDGE_BUFFER)
-            max_val = space_lengths[dim] - buff
-            edge_center = self.get_edge_center(vect)
-            if np.dot(edge_center, vect) > max_val:
-                self.to_edge(vect, buff=buff)
-        return self
+        pass
 
     def is_off_screen(self) -> bool:
-        if self.get_left()[0] > config.frame_x_radius:
-            return True
-        if self.get_right()[0] < config.frame_x_radius:
-            return True
-        if self.get_bottom()[1] > config.frame_y_radius:
-            return True
-        return cast(float, self.get_top()[1]) < -config.frame_y_radius
+        pass
 
     def stretch_about_point(self, factor: float, dim: int, point: Point3DLike) -> Self:
-        return self.stretch(factor, dim, about_point=point)
+        pass
 
     def rescale_to_fit(
         self,
@@ -2053,7 +1982,7 @@ class OpenGLMobject:
         **kwargs: Any,
     ) -> Self:
         """Scales the :class:`~.OpenGLMobject` to fit a depth while keeping width/height proportional."""
-        return self.rescale_to_fit(depth, 2, stretch=stretch, **kwargs)
+        pass
 
     scale_to_fit_depth = set_depth
 
@@ -2068,7 +1997,7 @@ class OpenGLMobject:
 
     def set_x(self, x: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set x value of the center of the :class:`~.OpenGLMobject` (``int`` or ``float``)"""
-        return self.set_coord(x, 0, direction)
+        pass
 
     def set_y(self, y: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set y value of the center of the :class:`~.OpenGLMobject` (``int`` or ``float``)"""
@@ -2076,13 +2005,10 @@ class OpenGLMobject:
 
     def set_z(self, z: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set z value of the center of the :class:`~.OpenGLMobject` (``int`` or ``float``)"""
-        return self.set_coord(z, 2, direction)
+        pass
 
     def space_out_submobjects(self, factor: float = 1.5, **kwargs: Any) -> Self:
-        self.scale(factor, **kwargs)
-        for submob in self.submobjects:
-            submob.scale(1.0 / factor)
-        return self
+        pass
 
     def move_to(
         self,
@@ -2274,7 +2200,7 @@ class OpenGLMobject:
         return self.set_opacity(1.0 - darkness, recurse=recurse)
 
     def get_gloss(self) -> float:
-        return self.gloss
+        pass
 
     def set_gloss(self, gloss: float, recurse: bool = True) -> Self:
         for mob in self.get_family(recurse):
@@ -2282,7 +2208,7 @@ class OpenGLMobject:
         return self
 
     def get_shadow(self) -> float:
-        return self.shadow
+        pass
 
     def set_shadow(self, shadow: float, recurse: bool = True) -> Self:
         for mob in self.get_family(recurse):
@@ -2338,16 +2264,12 @@ class OpenGLMobject:
         return self
 
     def add_background_rectangle_to_submobjects(self, **kwargs: Any) -> Self:
-        for submobject in self.submobjects:
-            submobject.add_background_rectangle(**kwargs)
-        return self
+        pass
 
     def add_background_rectangle_to_family_members_with_points(
         self, **kwargs: Any
     ) -> Self:
-        for mob in self.family_members_with_points():
-            mob.add_background_rectangle(**kwargs)
-        return self
+        pass
 
     # Getters
 
@@ -2412,11 +2334,11 @@ class OpenGLMobject:
 
     def get_zenith(self) -> Point3D:
         """Get zenith coordinates of a box bounding a 3D :class:`~.OpenGLMobject`."""
-        return self.get_edge_center(OUT)
+        pass
 
     def get_nadir(self) -> Point3D:
         """Get nadir (opposite the zenith) coordinates of a box bounding a 3D :class:`~.OpenGLMobject`."""
-        return self.get_edge_center(IN)
+        pass
 
     def length_over_dim(self, dim: int) -> float:
         bb = self.get_bounding_box()
@@ -2433,7 +2355,7 @@ class OpenGLMobject:
 
     def get_depth(self) -> float:
         """Returns the depth of the mobject."""
-        return self.length_over_dim(2)
+        pass
 
     def get_coord(self, dim: int, direction: Vector3DLike = ORIGIN) -> ManimFloat:
         """Meant to generalize ``get_x``, ``get_y`` and ``get_z``"""
@@ -2441,7 +2363,7 @@ class OpenGLMobject:
 
     def get_x(self, direction: Vector3DLike = ORIGIN) -> ManimFloat:
         """Returns x coordinate of the center of the :class:`~.OpenGLMobject` as ``float``"""
-        return self.get_coord(0, direction)
+        pass
 
     def get_y(self, direction: Vector3DLike = ORIGIN) -> ManimFloat:
         """Returns y coordinate of the center of the :class:`~.OpenGLMobject` as ``float``"""
@@ -2449,7 +2371,7 @@ class OpenGLMobject:
 
     def get_z(self, direction: Vector3DLike = ORIGIN) -> ManimFloat:
         """Returns z coordinate of the center of the :class:`~.OpenGLMobject` as ``float``"""
-        return self.get_coord(2, direction)
+        pass
 
     def get_start(self) -> Point3D:
         """Returns the point, where the stroke that surrounds the :class:`~.OpenGLMobject` starts."""
@@ -2494,7 +2416,7 @@ class OpenGLMobject:
 
     def match_color(self, mobject: OpenGLMobject) -> Self:
         """Match the color with the color of another :class:`~.OpenGLMobject`."""
-        return self.set_color(mobject.get_color())
+        pass
 
     def match_dim_size(
         self,
@@ -2521,23 +2443,19 @@ class OpenGLMobject:
         self, mobject: OpenGLMobject, dim: int, direction: Vector3DLike = ORIGIN
     ) -> Self:
         """Match the coordinates with the coordinates of another :class:`~.OpenGLMobject`."""
-        return self.set_coord(
-            mobject.get_coord(dim, direction),
-            dim=dim,
-            direction=direction,
-        )
+        pass
 
     def match_x(self, mobject: OpenGLMobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match x coord. to the x coord. of another :class:`~.OpenGLMobject`."""
-        return self.match_coord(mobject, 0, direction)
+        pass
 
     def match_y(self, mobject: OpenGLMobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match y coord. to the x coord. of another :class:`~.OpenGLMobject`."""
-        return self.match_coord(mobject, 1, direction)
+        pass
 
     def match_z(self, mobject: OpenGLMobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match z coord. to the x coord. of another :class:`~.OpenGLMobject`."""
-        return self.match_coord(mobject, 2, direction)
+        pass
 
     def align_to(
         self,
@@ -2796,61 +2714,33 @@ class OpenGLMobject:
         interpolate can skip this, and so that it's not
         read into the shader_wrapper objects needlessly
         """
-        if self.has_updaters:
-            return
-        # Be sure shader data has most up to date information
-        self.refresh_shader_data()
-        self.locked_data_keys = set(keys)
+        pass
 
     def lock_matching_data(
         self, mobject1: OpenGLMobject, mobject2: OpenGLMobject
     ) -> Self:
-        for sm, sm1, sm2 in zip(
-            self.get_family(),
-            mobject1.get_family(),
-            mobject2.get_family(),
-            strict=False,
-        ):
-            keys = sm.data.keys() & sm1.data.keys() & sm2.data.keys()
-            sm.lock_data(
-                list(
-                    filter(
-                        lambda key: np.all(sm1.data[key] == sm2.data[key]),
-                        keys,
-                    ),
-                ),
-            )
-        return self
+        pass
 
     def unlock_data(self) -> None:
-        for mob in self.get_family():
-            mob.locked_data_keys = set()
+        pass
 
     # Operations touching shader uniforms
 
     @affects_shader_info_id
     def fix_in_frame(self) -> Self:
-        self.is_fixed_in_frame = 1.0
-        return self
+        pass
 
     @affects_shader_info_id
     def fix_orientation(self) -> Self:
-        self.is_fixed_orientation = 1.0
-        self.fixed_orientation_center = tuple(self.get_center())
-        self.depth_test = True
-        return self
+        pass
 
     @affects_shader_info_id
     def unfix_from_frame(self) -> Self:
-        self.is_fixed_in_frame = 0.0
-        return self
+        pass
 
     @affects_shader_info_id
     def unfix_orientation(self) -> Self:
-        self.is_fixed_orientation = 0.0
-        self.fixed_orientation_center = (0, 0, 0)
-        self.depth_test = False
-        return self
+        pass
 
     @affects_shader_info_id
     def apply_depth_test(self) -> Self:
@@ -2859,8 +2749,7 @@ class OpenGLMobject:
 
     @affects_shader_info_id
     def deactivate_depth_test(self) -> Self:
-        self.depth_test = False
-        return self
+        pass
 
     # Shader code manipulation
 
@@ -2868,9 +2757,7 @@ class OpenGLMobject:
         # TODO, will this work with VMobject structure, given
         # that it does not simpler return shader_wrappers of
         # family?
-        for wrapper in self.get_shader_wrapper_list():
-            wrapper.replace_code(old_code, new_code)
-        return self
+        pass
 
     def set_color_by_code(self, glsl_code: str) -> Self:
         """
@@ -2879,8 +2766,7 @@ class OpenGLMobject:
         vec4 color, vec3 point, vec3 unit_normal.
         The code should change the color variable
         """
-        self.replace_shader_code("///// INSERT COLOR FUNCTION HERE /////", glsl_code)
-        return self
+        pass
 
     def set_color_by_xyz_func(
         self,
@@ -2893,23 +2779,12 @@ class OpenGLMobject:
         Pass in a glsl expression in terms of x, y and z which returns
         a float.
         """
-        # TODO, add a version of this which changes the point data instead
-        # of the shader code
-        for char in "xyz":
-            glsl_snippet = glsl_snippet.replace(char, "point." + char)
-        # TODO: get_colormap_list does not exist
-        #   See https://github.com/ManimCommunity/manim/issues/4176
-        rgb_list = get_colormap_list(colormap)  # type: ignore[name-defined]
-        self.set_color_by_code(
-            f"color.rgb = float_to_color({glsl_snippet}, {float(min_value)}, {float(max_value)}, {get_colormap_code(rgb_list)});",
-        )
-        return self
+        pass
 
     # For shader data
 
     def refresh_shader_wrapper_id(self) -> Self:
-        self.get_shader_wrapper().refresh_id()
-        return self
+        pass
 
     def get_shader_wrapper(self) -> "ShaderWrapper":  # noqa: UP037
         from manim.renderer.shader_wrapper import ShaderWrapper
@@ -2981,7 +2856,7 @@ class OpenGLMobject:
         return shader_data
 
     def refresh_shader_data(self) -> None:
-        self.get_shader_data()
+        pass
 
     def get_shader_uniforms(self) -> dict[str, Any]:
         return self.uniforms
@@ -2991,12 +2866,11 @@ class OpenGLMobject:
 
     @property
     def submobjects(self) -> list[OpenGLMobject]:
-        return self._submobjects if hasattr(self, "_submobjects") else []
+        pass
 
     @submobjects.setter
     def submobjects(self, submobject_list: Iterable[OpenGLMobject]) -> None:
-        self.remove(*self.submobjects)
-        self.add(*submobject_list)
+        pass
 
     # Errors
 
@@ -3084,19 +2958,7 @@ class _AnimationBuilder:
         #   For this reason, here it's still in scope and can be used (that's why pyright does not flag this as an error).
         #   However, mypy currently does not seem to understand this: hence the `type: ignore` comment.
         def update_target(*method_args: object, **method_kwargs: object) -> Self:  # type: ignore[type-var, misc]
-            if has_overridden_animation:
-                self.overridden_animation = cast(
-                    "Callable[..., Animation]", method._override_animate
-                )(
-                    self.mobject,
-                    *method_args,
-                    anim_args=self.anim_args,
-                    **method_kwargs,
-                )
-            else:
-                self.methods.append(MethodWithArgs(method, method_args, method_kwargs))
-                method(*method_args, **method_kwargs)
-            return self
+            pass
 
         self.is_chaining = True
         self.cannot_pass_args = True

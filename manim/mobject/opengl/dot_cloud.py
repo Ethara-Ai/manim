@@ -43,10 +43,7 @@ class DotCloud(OpenGLPMobject):
         )
 
     def make_3d(self, gloss: float = 0.5, shadow: float = 0.2) -> Self:
-        self.set_gloss(gloss)
-        self.set_shadow(shadow)
-        self.apply_depth_test()
-        return self
+        pass
 
 
 class TrueDot(DotCloud):

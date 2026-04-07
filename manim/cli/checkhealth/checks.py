@@ -66,13 +66,7 @@ def healthcheck(
         ]
 
     def wrapper(func: Callable[[], bool]) -> HealthCheckFunction:
-        health_func = cast(HealthCheckFunction, func)
-        health_func.description = description
-        health_func.recommendation = recommendation
-        health_func.skip_on_failed = new_skip_on_failed
-        health_func.post_fail_fix_hook = post_fail_fix_hook
-        HEALTH_CHECKS.append(health_func)
-        return health_func
+        pass
 
     return wrapper
 
@@ -100,8 +94,7 @@ def is_manim_on_path() -> bool:
     :class:`bool`
         Whether ``manim`` is in ``PATH`` or not.
     """
-    path_to_manim = shutil.which("manim")
-    return path_to_manim is not None
+    pass
 
 
 @healthcheck(
@@ -135,15 +128,7 @@ def is_manim_executable_associated_to_this_library() -> bool:
         Whether the ``manim`` executable in ``PATH`` is associated to this
         library or not.
     """
-    path_to_manim = shutil.which("manim")
-    assert path_to_manim is not None
-    with open(path_to_manim, "rb") as manim_binary:
-        manim_exec = manim_binary.read()
-
-    # first condition below corresponds to the executable being
-    # some sort of python script. second condition happens when
-    # the executable is actually a Windows batch file.
-    return b"manim.__main__" in manim_exec or b'"%~dp0\\manim"' in manim_exec
+    pass
 
 
 @healthcheck(
@@ -166,8 +151,7 @@ def is_latex_available() -> bool:
     :class:`bool`
         Whether ``latex`` is in ``PATH`` and can be executed or not.
     """
-    path_to_latex = shutil.which("latex")
-    return path_to_latex is not None and os.access(path_to_latex, os.X_OK)
+    pass
 
 
 @healthcheck(
@@ -188,5 +172,4 @@ def is_dvisvgm_available() -> bool:
     :class:`bool`
         Whether ``dvisvgm`` is in ``PATH`` and can be executed or not.
     """
-    path_to_dvisvgm = shutil.which("dvisvgm")
-    return path_to_dvisvgm is not None and os.access(path_to_dvisvgm, os.X_OK)
+    pass

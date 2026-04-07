@@ -27,8 +27,7 @@ def show_splash(ctx: click.Context, param: click.Option, value: str | None) -> N
     value
         A string value given by console, or None.
     """
-    if value:
-        console.print(f"Manim Community [green]v{__version__}[/green]\n")
+    pass
 
 
 def print_version_and_exit(
@@ -46,9 +45,7 @@ def print_version_and_exit(
     value
         A string value given by console, or None.
     """
-    show_splash(ctx, param, value)
-    if value:
-        ctx.exit()
+    pass
 
 
 @cloup.group(

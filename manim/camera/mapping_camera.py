@@ -43,10 +43,7 @@ class MappingCamera(Camera):
 
     def points_to_pixel_coords(self, mobject, points):
         # Map points with custom function before converting to pixels
-        return super().points_to_pixel_coords(
-            mobject,
-            np.apply_along_axis(self.mapping_func, 1, points),
-        )
+        pass
 
     def capture_mobjects(self, mobjects, **kwargs):
         """Capture mobjects for rendering after applying the spatial mapping.
@@ -115,14 +112,7 @@ class OldMultiCamera(Camera):
             ] = shifted_camera.camera.pixel_array
 
     def set_background(self, pixel_array, **kwargs):
-        for shifted_camera in self.shifted_cameras:
-            shifted_camera.camera.set_background(
-                pixel_array[
-                    shifted_camera.start_y : shifted_camera.end_y,
-                    shifted_camera.start_x : shifted_camera.end_x,
-                ],
-                **kwargs,
-            )
+        pass
 
     def set_pixel_array(self, pixel_array, **kwargs):
         super().set_pixel_array(pixel_array, **kwargs)

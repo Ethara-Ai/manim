@@ -186,9 +186,7 @@ class Brace(VMobjectFromSVGPath):
         -------
         :class:`~.MathTex`
         """
-        tex_mob = MathTex(*tex)
-        self.put_at_tip(tex_mob, **kwargs)
-        return tex_mob
+        pass
 
     def get_tip(self) -> Point3D:
         """Returns the point at the brace tip."""
@@ -262,26 +260,16 @@ class BraceLabel(VMobject, metaclass=ConvertToOpenGL):
         label_anim: type[Animation] = FadeIn,
         brace_anim: type[Animation] = GrowFromCenter,
     ) -> AnimationGroup:
-        return AnimationGroup(brace_anim(self.brace), label_anim(self.label))
+        pass
 
     def shift_brace(self, obj: Mobject, **kwargs: Any) -> Self:
-        if isinstance(obj, list):
-            obj = self.get_group_class()(*obj)
-        self.brace = Brace(obj, self.brace_direction, **kwargs)
-        self.brace.put_at_tip(self.label)
-        return self
+        pass
 
     def change_label(self, *text: str, **kwargs: Any) -> Self:
-        self.remove(self.label)
-        self.label = self.label_constructor(*text, **kwargs)  # type: ignore[arg-type]
-        self.brace.put_at_tip(self.label)
-        self.add(self.label)
-        return self
+        pass
 
     def change_brace_label(self, obj: Mobject, *text: str, **kwargs: Any) -> Self:
-        self.shift_brace(obj)
-        self.change_label(*text, **kwargs)
-        return self
+        pass
 
 
 class BraceText(BraceLabel):

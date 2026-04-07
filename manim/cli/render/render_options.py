@@ -45,22 +45,7 @@ def validate_scene_range(
     ValueError
         If ``value`` has an invalid format.
     """
-    if value is None:
-        return None
-
-    try:
-        start = int(value)
-        return (start,)
-    except Exception:
-        pass
-
-    try:
-        start, end = map(int, re.split(r"[;,\-]", value))
-    except Exception:
-        logger.error("Couldn't determine a range for -n option.")
-        sys.exit()
-
-    return start, end
+    pass
 
 
 def validate_resolution(
@@ -90,16 +75,7 @@ def validate_resolution(
     ValueError
         If ``value`` has an invalid format.
     """
-    if value is None:
-        return None
-
-    try:
-        width, height = map(int, re.split(r"[;,\-]", value))
-    except Exception:
-        logger.error("Resolution option is invalid.")
-        sys.exit()
-
-    return width, height
+    pass
 
 
 render_options = option_group(

@@ -192,21 +192,20 @@ class OpenGLCamera(OpenGLMobject):
 
     def get_position(self) -> Point3D:
         """Retrieve the camera's position in 3D space."""
-        return self.model_matrix[:, 3][:3]
+        pass
 
     def set_position(self, position: Point3D) -> Self:
         """Set the camera's position in 3D space."""
-        self.model_matrix[:, 3][:3] = position
-        return self
+        pass
 
     @cached_property
     def formatted_view_matrix(self) -> FlattenedMatrix4x4:
         """The formatted view matrix for shader input."""
-        return opengl.matrix_to_shader_input(self.unformatted_view_matrix)
+        pass
 
     @cached_property
     def unformatted_view_matrix(self) -> MatrixMN:
-        return typing.cast(MatrixMN, np.linalg.inv(self.model_matrix))
+        pass
 
     def init_points(self) -> None:
         """Initialize the camera's points based on frame shape and center point."""
@@ -219,12 +218,7 @@ class OpenGLCamera(OpenGLMobject):
         """Reset the camera to its default state
         (config frame size, centered at origin, no rotation).
         """
-        self.center()
-        self.set_height(config["frame_height"])
-        self.set_width(config["frame_width"])
-        self.set_euler_angles(0, 0, 0)
-        self.model_matrix = self.default_model_matrix
-        return self
+        pass
 
     def refresh_rotation_matrix(self) -> None:
         """Refresh the camera's inverse rotation matrix based on its Euler angles."""
@@ -338,7 +332,7 @@ class OpenGLCamera(OpenGLMobject):
         set_phi : Set the phi Euler angle.
         set_gamma : Set the gamma Euler angle.
         """
-        return self.set_euler_angles(theta=theta)
+        pass
 
     def set_phi(self, phi: float) -> Self:
         """
@@ -350,7 +344,7 @@ class OpenGLCamera(OpenGLMobject):
         set_theta : Set the theta Euler angle.
         set_gamma : Set the gamma Euler angle.
         """
-        return self.set_euler_angles(phi=phi)
+        pass
 
     def set_gamma(self, gamma: float) -> Self:
         """
@@ -362,7 +356,7 @@ class OpenGLCamera(OpenGLMobject):
         set_theta : Set the theta Euler angle.
         set_phi : Set the phi Euler angle.
         """
-        return self.set_euler_angles(gamma=gamma)
+        pass
 
     def increment_theta(self, dtheta: float) -> Self:
         """
@@ -373,9 +367,7 @@ class OpenGLCamera(OpenGLMobject):
         set_euler_angles : Set all Euler angles at once.
         set_theta : Set the theta Euler angle.
         """
-        self.euler_angles[0] += dtheta
-        self.refresh_rotation_matrix()
-        return self
+        pass
 
     def increment_phi(self, dphi: float) -> Self:
         """
@@ -386,11 +378,7 @@ class OpenGLCamera(OpenGLMobject):
         set_euler_angles : Set all Euler angles at once.
         set_phi : Set the phi Euler angle.
         """
-        phi = self.euler_angles[1]
-        new_phi = clip(phi + dphi, -PI / 2, PI / 2)
-        self.euler_angles[1] = new_phi
-        self.refresh_rotation_matrix()
-        return self
+        pass
 
     def increment_gamma(self, dgamma: float) -> Self:
         """
@@ -401,9 +389,7 @@ class OpenGLCamera(OpenGLMobject):
         set_euler_angles : Set all Euler angles at once.
         set_gamma : Set the gamma Euler angle.
         """
-        self.euler_angles[2] += dgamma
-        self.refresh_rotation_matrix()
-        return self
+        pass
 
     def get_shape(self) -> tuple[float, float]:
         """Retrieve the width and height of the camera frame."""
@@ -1175,33 +1161,13 @@ class OpenGLRenderer:
         -----
         If the pixel shape is not available, returns the origin [0, 0, 0].
         """
-        pixel_shape = self.get_pixel_shape()
-        if pixel_shape is None:
-            return typing.cast(Point3D, np.array([0.0, 0.0, 0.0]))
-        pixel_width, pixel_height = pixel_shape
-        frame_height = config["frame_height"]
-        frame_center = self.camera.get_center()
-        if relative:
-            # relative -> just normalize to [-1, 1]
-            return 2 * np.array([px / pixel_width, py / pixel_height, 0])
-
-        scale = frame_height / pixel_height
-        y_direction = -1 if top_left else 1
-
-        return typing.cast(
-            Point3D,
-            frame_center
-            + scale
-            * np.array(
-                [(px - pixel_width / 2), y_direction * (py - pixel_height / 2), 0.0]
-            ),
-        )
+        pass
 
     @property
     def background_color(self) -> FloatRGBA:
         """The background color of the renderer (RGBA format)."""
-        return self._background_color
+        pass
 
     @background_color.setter
     def background_color(self, value: ParsableManimColor) -> None:
-        self._background_color = color_to_rgba(value, 1.0)
+        pass

@@ -240,17 +240,7 @@ class OpenGLSurface(OpenGLMobject):
         return points.reshape((nu * nv, *resolution[2:]))
 
     def sort_faces_back_to_front(self, vect=OUT):
-        tri_is = self.triangle_indices
-        indices = list(range(len(tri_is) // 3))
-        points = self.points
-
-        def index_dot(index):
-            return np.dot(points[tri_is[3 * index]], vect)
-
-        indices.sort(key=index_dot)
-        for k in range(3):
-            tri_is[k::3] = tri_is[k::3][indices]
-        return self
+        pass
 
     # For shaders
     def get_shader_data(self):

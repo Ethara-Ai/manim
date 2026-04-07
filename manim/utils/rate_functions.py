@@ -123,33 +123,19 @@ class RateFunction(Protocol):
 # return 0 if t<0 and 1 if t>1.
 def unit_interval(function: RateFunction) -> RateFunction:
     @wraps(function)
-    def wrapper(t: float, *args: Any, **kwargs: Any) -> float:
-        if 0 <= t <= 1:
-            return function(t, *args, **kwargs)
-        elif t < 0:
-            return 0
-        else:
-            return 1
-
-    return wrapper
+    pass
 
 
 # This is a decorator that makes sure any function it's used on will
 # return 0 if t<0 or t>1.
 def zero(function: RateFunction) -> RateFunction:
     @wraps(function)
-    def wrapper(t: float, *args: Any, **kwargs: Any) -> float:
-        if 0 <= t <= 1:
-            return function(t, *args, **kwargs)
-        else:
-            return 0
-
-    return wrapper
+    pass
 
 
 @unit_interval
 def linear(t: float) -> float:
-    return t
+    pass
 
 
 @unit_interval
@@ -167,7 +153,7 @@ def smoothstep(t: float) -> float:
     The 1st derivative (speed) is zero at the endpoints.
     https://en.wikipedia.org/wiki/Smoothstep
     """
-    return 3 * t**2 - 2 * t**3
+    pass
 
 
 @unit_interval
@@ -176,7 +162,7 @@ def smootherstep(t: float) -> float:
     The 1st and 2nd derivatives (speed and acceleration) are zero at the endpoints.
     https://en.wikipedia.org/wiki/Smoothstep
     """
-    return 6 * t**5 - 15 * t**4 + 10 * t**3
+    pass
 
 
 @unit_interval
@@ -185,31 +171,27 @@ def smoothererstep(t: float) -> float:
     The 1st, 2nd and 3rd derivatives (speed, acceleration and jerk) are zero at the endpoints.
     https://en.wikipedia.org/wiki/Smoothstep
     """
-    return 35 * t**4 - 84 * t**5 + 70 * t**6 - 20 * t**7
+    pass
 
 
 @unit_interval
 def rush_into(t: float, inflection: float = 10.0) -> float:
-    return 2 * smooth(t / 2.0, inflection)
+    pass
 
 
 @unit_interval
 def rush_from(t: float, inflection: float = 10.0) -> float:
-    return 2 * smooth(t / 2.0 + 0.5, inflection) - 1
+    pass
 
 
 @unit_interval
 def slow_into(t: float) -> float:
-    val: float = np.sqrt(1 - (1 - t) * (1 - t))
-    return val
+    pass
 
 
 @unit_interval
 def double_smooth(t: float) -> float:
-    if t < 0.5:
-        return 0.5 * smooth(2 * t)
-    else:
-        return 0.5 * (1 + smooth(2 * t - 1))
+    pass
 
 
 @zero
@@ -220,13 +202,7 @@ def there_and_back(t: float, inflection: float = 10.0) -> float:
 
 @zero
 def there_and_back_with_pause(t: float, pause_ratio: float = 1.0 / 3) -> float:
-    a = 2.0 / (1.0 - pause_ratio)
-    if t < 0.5 - pause_ratio / 2:
-        return smooth(a * t)
-    elif t < 0.5 + pause_ratio / 2:
-        return 1
-    else:
-        return smooth(a - a * t)
+    pass
 
 
 @unit_interval
@@ -234,35 +210,14 @@ def running_start(
     t: float,
     pull_factor: float = -0.5,
 ) -> float:
-    t2 = t * t
-    t3 = t2 * t
-    t4 = t3 * t
-    t5 = t4 * t
-    t6 = t5 * t
-    mt = 1 - t
-    mt2 = mt * mt
-    mt3 = mt2 * mt
-    mt4 = mt3 * mt
-
-    # This is equivalent to creating a Bézier with [0, 0, pull_factor, pull_factor, 1, 1, 1]
-    # and evaluating it at t.
-    return (
-        15 * t2 * mt4 * pull_factor
-        + 20 * t3 * mt3 * pull_factor
-        + 15 * t4 * mt2
-        + 6 * t5 * mt
-        + t6
-    )
+    pass
 
 
 def not_quite_there(
     func: RateFunction = smooth,
     proportion: float = 0.7,
 ) -> RateFunction:
-    def result(t: float, *args: Any, **kwargs: Any) -> float:
-        return proportion * func(t, *args, **kwargs)
-
-    return result
+    pass
 
 
 @zero
@@ -277,16 +232,7 @@ def squish_rate_func(
     b: float = 0.6,
 ) -> RateFunction:
     def result(t: float, *args: Any, **kwargs: Any) -> float:
-        if a == b:
-            return a
-
-        if t < a:
-            new_t = 0.0
-        elif t > b:
-            new_t = 1.0
-        else:
-            new_t = (t - a) / (b - a)
-        return func(new_t, *args, **kwargs)
+        pass
 
     return result
 
@@ -299,227 +245,161 @@ def squish_rate_func(
 
 @unit_interval
 def lingering(t: float) -> float:
-    def identity(t: float) -> float:
-        return t
-
-    # TODO: Isn't this just 0.8 * t?
-    return squish_rate_func(identity, 0, 0.8)(t)
+    pass
 
 
 @unit_interval
 def exponential_decay(t: float, half_life: float = 0.1) -> float:
     # The half-life should be rather small to minimize
     # the cut-off error at the end
-    val: float = 1 - np.exp(-t / half_life)
-    return val
+    pass
 
 
 @unit_interval
 def ease_in_sine(t: float) -> float:
-    val: float = 1 - np.cos((t * np.pi) / 2)
-    return val
+    pass
 
 
 @unit_interval
 def ease_out_sine(t: float) -> float:
-    val: float = np.sin((t * np.pi) / 2)
-    return val
+    pass
 
 
 @unit_interval
 def ease_in_out_sine(t: float) -> float:
-    val: float = -(np.cos(np.pi * t) - 1) / 2
-    return val
+    pass
 
 
 @unit_interval
 def ease_in_quad(t: float) -> float:
-    return t * t
+    pass
 
 
 @unit_interval
 def ease_out_quad(t: float) -> float:
-    return 1 - (1 - t) * (1 - t)
+    pass
 
 
 @unit_interval
 def ease_in_out_quad(t: float) -> float:
-    return 2 * t * t if t < 0.5 else 1 - pow(-2 * t + 2, 2) / 2
+    pass
 
 
 @unit_interval
 def ease_in_cubic(t: float) -> float:
-    return t * t * t
+    pass
 
 
 @unit_interval
 def ease_out_cubic(t: float) -> float:
-    return 1 - pow(1 - t, 3)
+    pass
 
 
 @unit_interval
 def ease_in_out_cubic(t: float) -> float:
-    return 4 * t * t * t if t < 0.5 else 1 - pow(-2 * t + 2, 3) / 2
+    pass
 
 
 @unit_interval
 def ease_in_quart(t: float) -> float:
-    return t * t * t * t
+    pass
 
 
 @unit_interval
 def ease_out_quart(t: float) -> float:
-    return 1 - pow(1 - t, 4)
+    pass
 
 
 @unit_interval
 def ease_in_out_quart(t: float) -> float:
-    return 8 * t * t * t * t if t < 0.5 else 1 - pow(-2 * t + 2, 4) / 2
+    pass
 
 
 @unit_interval
 def ease_in_quint(t: float) -> float:
-    return t * t * t * t * t
+    pass
 
 
 @unit_interval
 def ease_out_quint(t: float) -> float:
-    return 1 - pow(1 - t, 5)
+    pass
 
 
 @unit_interval
 def ease_in_out_quint(t: float) -> float:
-    return 16 * t * t * t * t * t if t < 0.5 else 1 - pow(-2 * t + 2, 5) / 2
+    pass
 
 
 @unit_interval
 def ease_in_expo(t: float) -> float:
-    return 0 if t == 0 else pow(2, 10 * t - 10)
+    pass
 
 
 @unit_interval
 def ease_out_expo(t: float) -> float:
-    return 1 if t == 1 else 1 - pow(2, -10 * t)
+    pass
 
 
 @unit_interval
 def ease_in_out_expo(t: float) -> float:
-    if t == 0:
-        return 0
-    elif t == 1:
-        return 1
-    elif t < 0.5:
-        return pow(2, 20 * t - 10) / 2
-    else:
-        return (2 - pow(2, -20 * t + 10)) / 2
+    pass
 
 
 @unit_interval
 def ease_in_circ(t: float) -> float:
-    return 1 - sqrt(1 - pow(t, 2))
+    pass
 
 
 @unit_interval
 def ease_out_circ(t: float) -> float:
-    return sqrt(1 - pow(t - 1, 2))
+    pass
 
 
 @unit_interval
 def ease_in_out_circ(t: float) -> float:
-    return (
-        (1 - sqrt(1 - pow(2 * t, 2))) / 2
-        if t < 0.5
-        else (sqrt(1 - pow(-2 * t + 2, 2)) + 1) / 2
-    )
+    pass
 
 
 @unit_interval
 def ease_in_back(t: float) -> float:
-    c1 = 1.70158
-    c3 = c1 + 1
-    return c3 * t * t * t - c1 * t * t
+    pass
 
 
 @unit_interval
 def ease_out_back(t: float) -> float:
-    c1 = 1.70158
-    c3 = c1 + 1
-    return 1 + c3 * pow(t - 1, 3) + c1 * pow(t - 1, 2)
+    pass
 
 
 @unit_interval
 def ease_in_out_back(t: float) -> float:
-    c1 = 1.70158
-    c2 = c1 * 1.525
-    return (
-        (pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
-        if t < 0.5
-        else (pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2
-    )
+    pass
 
 
 @unit_interval
 def ease_in_elastic(t: float) -> float:
-    c4 = (2 * np.pi) / 3
-    if t == 0:
-        return 0
-    elif t == 1:
-        return 1
-    else:
-        val: float = -pow(2, 10 * t - 10) * np.sin((t * 10 - 10.75) * c4)
-        return val
+    pass
 
 
 @unit_interval
 def ease_out_elastic(t: float) -> float:
-    c4 = (2 * np.pi) / 3
-    if t == 0:
-        return 0
-    elif t == 1:
-        return 1
-    else:
-        val: float = pow(2, -10 * t) * np.sin((t * 10 - 0.75) * c4) + 1
-        return val
+    pass
 
 
 @unit_interval
 def ease_in_out_elastic(t: float) -> float:
-    c5 = (2 * np.pi) / 4.5
-    if t == 0:
-        return 0
-    elif t == 1:
-        return 1
-    elif t < 0.5:
-        val: float = -(pow(2, 20 * t - 10) * np.sin((20 * t - 11.125) * c5)) / 2
-        return val
-    else:
-        val = (pow(2, -20 * t + 10) * np.sin((20 * t - 11.125) * c5)) / 2 + 1
-        return val
+    pass
 
 
 @unit_interval
 def ease_in_bounce(t: float) -> float:
-    return 1 - ease_out_bounce(1 - t)
+    pass
 
 
 @unit_interval
 def ease_out_bounce(t: float) -> float:
-    n1 = 7.5625
-    d1 = 2.75
-
-    if t < 1 / d1:
-        return n1 * t * t
-    elif t < 2 / d1:
-        return n1 * (t - 1.5 / d1) * (t - 1.5 / d1) + 0.75
-    elif t < 2.5 / d1:
-        return n1 * (t - 2.25 / d1) * (t - 2.25 / d1) + 0.9375
-    else:
-        return n1 * (t - 2.625 / d1) * (t - 2.625 / d1) + 0.984375
+    pass
 
 
 @unit_interval
 def ease_in_out_bounce(t: float) -> float:
-    if t < 0.5:
-        return (1 - ease_out_bounce(1 - 2 * t)) / 2
-    else:
-        return (1 + ease_out_bounce(2 * t - 1)) / 2
+    pass

@@ -706,11 +706,11 @@ class Square(Rectangle):
 
     @property
     def side_length(self) -> float:
-        return float(np.linalg.norm(self.get_vertices()[0] - self.get_vertices()[1]))
+        pass
 
     @side_length.setter
     def side_length(self, value: float) -> None:
-        self.scale(value / self.side_length)
+        pass
 
 
 class RoundedRectangle(Rectangle):

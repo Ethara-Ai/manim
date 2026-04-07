@@ -196,8 +196,7 @@ class Line(TipableVMobject):
         return np.array(mob_or_point)
 
     def set_path_arc(self, new_value: float) -> None:
-        self.path_arc = new_value
-        self.init_points()
+        pass
 
     def put_start_and_end_on(
         self,
@@ -251,24 +250,13 @@ class Line(TipableVMobject):
         point
             The point to which the line is projected.
         """
-        start = self.get_start()
-        end = self.get_end()
-        unit_vect = normalize(end - start)
-        return start + float(np.dot(point - start, unit_vect)) * unit_vect
+        pass
 
     def get_slope(self) -> float:
-        return float(np.tan(self.get_angle()))
+        pass
 
     def set_angle(self, angle: float, about_point: Point3DLike | None = None) -> Self:
-        if about_point is None:
-            about_point = self.get_start()
-
-        self.rotate(
-            angle - self.get_angle(),
-            about_point=about_point,
-        )
-
-        return self
+        pass
 
     def set_length(self, length: float) -> Self:
         scale_factor: float = length / self.get_length()
@@ -665,13 +653,11 @@ class Arrow(Line):
             >>> np.round(Arrow().get_normal_vector()) + 0. # add 0. to avoid negative 0 in output
             array([ 0.,  0., -1.])
         """
-        p0, p1, p2 = self.tip.get_start_anchors()[:3]
-        return normalize(np.cross(p2 - p1, p1 - p0))
+        pass
 
     def reset_normal_vector(self) -> Self:
         """Resets the normal of a vector"""
-        self.normal_vector = self.get_normal_vector()
-        return self
+        pass
 
     def get_default_tip_length(self) -> float:
         """Returns the default tip_length of the arrow.
@@ -790,26 +776,7 @@ class Vector(Arrow):
 
                     self.add(plane, vec_1, vec_2, label_1, label_2)
         """
-        # avoiding circular imports
-        from ..matrix import Matrix
-
-        vect = np.array(self.get_end())
-        if integer_labels:
-            vect = np.round(vect).astype(int)
-        vect = vect[:n_dim]
-        vect = vect.reshape((n_dim, 1))
-        label = Matrix(vect, **kwargs)
-        label.scale(LARGE_BUFF - 0.2)
-
-        shift_dir = np.array(self.get_end())
-        if shift_dir[0] >= 0:  # Pointing right
-            shift_dir -= label.get_left() + DEFAULT_MOBJECT_TO_MOBJECT_BUFFER * LEFT
-        else:  # Pointing left
-            shift_dir -= label.get_right() + DEFAULT_MOBJECT_TO_MOBJECT_BUFFER * RIGHT
-        label.shift(shift_dir)
-        if color is not None:
-            label.set_color(color)
-        return label
+        pass
 
 
 class DoubleArrow(Arrow):
@@ -1089,7 +1056,7 @@ class Angle(VMobject, metaclass=ConvertToOpenGL):
             >>> angle.get_lines()
             VGroup(Line, Line)
         """
-        return VGroup(*self.lines)
+        pass
 
     def get_value(self, degrees: bool = False) -> float:
         r"""Get the value of an angle of the :class:`Angle` class.
@@ -1162,7 +1129,7 @@ class Angle(VMobject, metaclass=ConvertToOpenGL):
                     red_angle = Angle.from_three_points(LEFT + UP, ORIGIN, RIGHT, radius=.8, quadrant=(-1,-1), color=RED, stroke_width=8, other_angle=True)
                     self.add(red_angle, sample_angle)
         """
-        return Angle(Line(B, A), Line(B, C), **kwargs)
+        pass
 
 
 class RightAngle(Angle):

@@ -214,8 +214,7 @@ class CairoRenderer:
         """Opens the current frame in the Default Image Viewer
         of your system.
         """
-        self.update_frame(scene, ignore_skipping=True)
-        self.camera.get_image().show()
+        pass
 
     def save_static_frame_data(
         self,

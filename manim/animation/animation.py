@@ -169,16 +169,11 @@ class Animation:
 
     @property
     def run_time(self) -> float:
-        return self._run_time
+        pass
 
     @run_time.setter
     def run_time(self, value: float) -> None:
-        if value < 0:
-            raise ValueError(
-                f"The run_time of {self.__class__.__name__} cannot be "
-                f"negative. The given value was {value}."
-            )
-        self._run_time = value
+        pass
 
     def _typecheck_input(self, mobject: Mobject | None) -> None:
         if mobject is None:
@@ -453,7 +448,7 @@ class Animation:
         Callable[[float], float]
             The rate function of the animation.
         """
-        return self.rate_func
+        pass
 
     def set_name(self, name: str) -> Animation:
         """Set the name of the animation.
@@ -468,8 +463,7 @@ class Animation:
         Animation
             ``self``
         """
-        self.name = name
-        return self
+        pass
 
     def is_remover(self) -> bool:
         """Test if the animation is a remover.
@@ -534,10 +528,7 @@ class Animation:
                     Indicate.set_default()
 
         """
-        if kwargs:
-            cls.__init__ = partialmethod(cls.__init__, **kwargs)
-        else:
-            cls.__init__ = cls._original__init__
+        pass
 
 
 def prepare_animation(

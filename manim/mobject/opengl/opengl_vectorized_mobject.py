@@ -48,20 +48,7 @@ __all__ = [
 
 def triggers_refreshed_triangulation(func):
     @wraps(func)
-    def wrapper(self, *args, **kwargs):
-        old_points = np.empty((0, 3))
-        for mob in self.family_members_with_points():
-            old_points = np.concatenate((old_points, mob.points), axis=0)
-        func(self, *args, **kwargs)
-        new_points = np.empty((0, 3))
-        for mob in self.family_members_with_points():
-            new_points = np.concatenate((new_points, mob.points), axis=0)
-        if not np.array_equal(new_points, old_points):
-            self.refresh_triangulation()
-            self.refresh_unit_normal()
-        return self
-
-    return wrapper
+    pass
 
 
 class OpenGLVMobject(OpenGLMobject):
@@ -177,12 +164,11 @@ class OpenGLVMobject(OpenGLMobject):
 
     @property
     def submobjects(self) -> Sequence[OpenGLVMobject]:
-        return self._submobjects if hasattr(self, "_submobjects") else []
+        pass
 
     @submobjects.setter
     def submobjects(self, submobject_list: Iterable[OpenGLVMobject]) -> None:
-        self.remove(*self.submobjects)
-        self.add(*submobject_list)
+        pass
 
     def init_data(self):
         super().init_data()
@@ -427,9 +413,7 @@ class OpenGLVMobject(OpenGLMobject):
         return self.get_fill_color()
 
     def get_colors(self):
-        if self.has_stroke():
-            return self.get_stroke_colors()
-        return self.get_fill_colors()
+        pass
 
     stroke_color = property(get_stroke_color, set_stroke)
     color = property(get_color, set_color)
@@ -460,7 +444,7 @@ class OpenGLVMobject(OpenGLMobject):
         return self
 
     def get_flat_stroke(self):
-        return self.flat_stroke
+        pass
 
     # Points
     def set_anchors_and_handles(self, anchors1, handles, anchors2):
@@ -538,18 +522,10 @@ class OpenGLVMobject(OpenGLMobject):
         return self
 
     def add_smooth_curve_to(self, point):
-        if self.has_new_path_started():
-            self.add_line_to(point)
-        else:
-            self.throw_error_if_no_points()
-            new_handle = self.get_reflection_of_last_handle()
-            self.add_quadratic_bezier_curve_to(new_handle, point)
-        return self
+        pass
 
     def add_smooth_cubic_curve_to(self, handle, point):
-        self.throw_error_if_no_points()
-        new_handle = self.get_reflection_of_last_handle()
-        self.add_cubic_bezier_curve_to(new_handle, handle, point)
+        pass
 
     def has_new_path_started(self):
         return self.get_num_points() % self.n_points_per_curve == 1
@@ -558,12 +534,10 @@ class OpenGLVMobject(OpenGLMobject):
         return self.points[-1]
 
     def get_reflection_of_last_handle(self):
-        points = self.points
-        return 2 * points[-1] - points[-2]
+        pass
 
     def close_path(self):
-        if not self.is_closed():
-            self.add_line_to(self.get_subpaths()[-1][0])
+        pass
 
     def is_closed(self):
         return self.consider_points_equals(self.points[0], self.points[-1])
@@ -686,9 +660,7 @@ class OpenGLVMobject(OpenGLMobject):
         return self
 
     def add_subpath(self, points):
-        assert len(points) % self.n_points_per_curve == 0
-        self.append_points(points)
-        return self
+        pass
 
     def append_vectorized_mobject(self, vectorized_mobject):
         new_points = list(vectorized_mobject.points)
@@ -878,9 +850,7 @@ class OpenGLVMobject(OpenGLMobject):
         length : :class:`float`
             The length of the nth curve.
         """
-        _, length = self.get_nth_curve_function_with_length(n, sample_points)
-
-        return length
+        pass
 
     def get_curve_functions(
         self,
@@ -892,10 +862,7 @@ class OpenGLVMobject(OpenGLMobject):
         Iterable[Callable[[float], np.ndarray]]
             The functions for the curves.
         """
-        num_curves = self.get_num_curves()
-
-        for n in range(num_curves):
-            yield self.get_nth_curve_function(n)
+        pass
 
     def get_nth_curve_length_pieces(
         self,
@@ -1015,37 +982,7 @@ class OpenGLVMobject(OpenGLMobject):
         :exc:`Exception`
             If the :class:`OpenGLVMobject` has no points.
         """
-        self.throw_error_if_no_points()
-
-        # Iterate over each bezier curve that the ``VMobject`` is composed of, checking
-        # if the point lies on that curve. If it does not lie on that curve, add
-        # the whole length of the curve to ``target_length`` and move onto the next
-        # curve. If the point does lie on the curve, add how far along the curve
-        # the point is to ``target_length``.
-        # Then, divide ``target_length`` by the total arc length of the shape to get
-        # the proportion along the ``VMobject`` the point is at.
-
-        num_curves = self.get_num_curves()
-        total_length = self.get_arc_length()
-        target_length = 0
-        for n in range(num_curves):
-            control_points = self.get_nth_curve_points(n)
-            length = self.get_nth_curve_length(n)
-            proportions_along_bezier = proportions_along_bezier_curve_for_point(
-                point,
-                control_points,
-            )
-            if len(proportions_along_bezier) > 0:
-                proportion_along_nth_curve = max(proportions_along_bezier)
-                target_length += length * proportion_along_nth_curve
-                break
-            target_length += length
-        else:
-            raise ValueError(f"Point {point} does not lie on this curve.")
-
-        alpha = target_length / total_length
-
-        return alpha
+        pass
 
     def get_anchors_and_handles(self) -> Iterable[np.ndarray]:
         """
@@ -1511,9 +1448,7 @@ class OpenGLVMobject(OpenGLMobject):
         )
 
     def refresh_shader_wrapper_id(self):
-        for wrapper in [self.fill_shader_wrapper, self.stroke_shader_wrapper]:
-            wrapper.refresh_id()
-        return self
+        pass
 
     def get_fill_shader_wrapper(self):
         self.update_fill_shader_wrapper()
@@ -1610,11 +1545,10 @@ class OpenGLVMobject(OpenGLMobject):
         return self.fill_data
 
     def refresh_shader_data(self):
-        self.get_fill_shader_data()
-        self.get_stroke_shader_data()
+        pass
 
     def get_fill_shader_vert_indices(self):
-        return self.get_triangulation()
+        pass
 
 
 class OpenGLVGroup(OpenGLVMobject):

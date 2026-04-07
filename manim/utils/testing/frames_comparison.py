@@ -91,56 +91,7 @@ def frames_comparison(
             *args: Any, request: FixtureRequest, tmp_path: StrPath, **kwargs: Any
         ) -> None:
             # check for cairo version
-            if (
-                renderer_class is CairoRenderer
-                and cairo.cairo_version() < MIN_CAIRO_VERSION
-            ):
-                pytest.skip("Cairo version is too old. Skipping cairo graphical tests.")
-            # Wraps the test_function to a construct method, to "freeze" the eventual additional arguments (parametrizations fixtures).
-            construct = functools.partial(tested_scene_construct, *args, **kwargs)
-
-            # Kwargs contains the eventual parametrization arguments.
-            # This modifies the test_name so that it is defined by the parametrization
-            # arguments too.
-            # Example: if "length" is parametrized from 0 to 20, the kwargs
-            # will be once with {"length" : 1}, etc.
-            test_name_with_param = test_name + "_".join(
-                f"_{str(tup[0])}[{str(tup[1])}]" for tup in kwargs.items()
-            )
-
-            config_tests = _config_test(last_frame)
-
-            config_tests["text_dir"] = tmp_path
-            config_tests["tex_dir"] = tmp_path
-
-            if last_frame:
-                config_tests["frame_rate"] = 1
-                config_tests["dry_run"] = True
-
-            setting_test = request.config.getoption("--set_test")
-            try:
-                test_file_path = tested_scene_construct.__globals__["__file__"]
-            except Exception:
-                test_file_path = None
-            real_test = _make_test_comparing_frames(
-                file_path=_control_data_path(
-                    test_file_path,
-                    module_name,
-                    test_name_with_param,
-                    setting_test,
-                ),
-                base_scene=base_scene,
-                construct=construct,
-                renderer_class=renderer_class,
-                is_set_test_data_test=setting_test,
-                last_frame=last_frame,
-                show_diff=request.config.getoption("--show_diff"),
-                size_frame=(config_tests["pixel_height"], config_tests["pixel_width"]),
-            )
-
-            # Isolate the config used for the test, to avoid modifying the global config during the test run.
-            with tempconfig({**config_tests, **custom_config}):
-                real_test()
+            pass
 
         parameters = list(old_sig.parameters.values())
         # Adds "request" param into the signature of the wrapper, to use the associated pytest fixture.

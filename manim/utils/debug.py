@@ -17,9 +17,7 @@ from .color import BLACK
 
 def print_family(mobject: Mobject, n_tabs: int = 0) -> None:
     """For debugging purposes"""
-    print("\t" * n_tabs, mobject, id(mobject))
-    for submob in mobject.submobjects:
-        print_family(submob, n_tabs + 1)
+    pass
 
 
 def index_labels(
@@ -70,13 +68,4 @@ def index_labels(
 
                 self.add(text, indices)
     """
-    labels = VGroup()
-    for n, submob in enumerate(mobject):
-        label = Integer(n, **kwargs)
-        label.set_stroke(
-            background_stroke_color, background_stroke_width, background=True
-        )
-        label.height = label_height
-        label.move_to(submob)
-        labels.add(label)
-    return labels
+    pass

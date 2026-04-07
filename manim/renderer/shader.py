@@ -143,11 +143,10 @@ class Object3D:
             child.parent = None
 
     def get_position(self) -> Point3D:
-        return self.model_matrix[:, 3][:3]
+        pass
 
     def set_position(self, position: Point3D) -> Self:
-        self.model_matrix[:, 3][:3] = position
-        return self
+        pass
 
     def get_meshes(self) -> Iterator[Mesh]:
         dfs = [self]
@@ -179,15 +178,7 @@ class Object3D:
         return np.linalg.multi_dot(list(reversed(model_matrices)))
 
     def hierarchical_normal_matrix(self) -> MatrixMN:
-        if self.parent is None:
-            return self.normal_matrix[:3, :3]
-
-        normal_matrices = [self.normal_matrix]
-        current_object = self
-        while current_object.parent is not None:
-            normal_matrices.append(current_object.parent.model_matrix)
-            current_object = current_object.parent
-        return np.linalg.multi_dot(list(reversed(normal_matrices)))[:3, :3]
+        pass
 
     def init_updaters(self) -> None:
         self.time_based_updaters: list[MeshTimeBasedUpdater] = []
@@ -205,7 +196,7 @@ class Object3D:
         return self
 
     def get_time_based_updaters(self) -> list[MeshTimeBasedUpdater]:
-        return self.time_based_updaters
+        pass
 
     def has_time_based_updater(self) -> bool:
         return len(self.time_based_updaters) > 0

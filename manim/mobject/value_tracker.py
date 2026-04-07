@@ -92,8 +92,7 @@ class ValueTracker(Mobject, metaclass=ConvertToOpenGL):
 
     def increment_value(self, d_value: float) -> Self:
         """Increments (adds) a scalar value to the ValueTracker."""
-        self.set_value(self.get_value() + d_value)
-        return self
+        pass
 
     def __bool__(self) -> bool:
         """Return whether the value of this ValueTracker evaluates as true."""

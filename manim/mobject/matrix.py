@@ -58,18 +58,11 @@ from ..mobject.types.vectorized_mobject import VGroup, VMobject
 
 
 def matrix_to_tex_string(matrix: np.ndarray) -> str:
-    matrix = np.array(matrix).astype("str")
-    if matrix.ndim == 1:
-        matrix = matrix.reshape((matrix.size, 1))
-    n_rows, n_cols = matrix.shape
-    prefix = "\\left[ \\begin{array}{%s}" % ("c" * n_cols)
-    suffix = "\\end{array} \\right]"
-    rows = [" & ".join(row) for row in matrix]
-    return prefix + " \\\\ ".join(rows) + suffix
+    pass
 
 
 def matrix_to_mobject(matrix: np.ndarray) -> MathTex:
-    return MathTex(matrix_to_tex_string(matrix))
+    pass
 
 
 class Matrix(VMobject, metaclass=ConvertToOpenGL):
@@ -333,10 +326,7 @@ class Matrix(VMobject, metaclass=ConvertToOpenGL):
                     ).set_column_colors([RED,BLUE], GREEN)
                     self.add(m0)
         """
-        columns = self.get_columns()
-        for color, column in zip(colors, columns, strict=False):
-            column.set_color(color)
-        return self
+        pass
 
     def get_rows(self) -> VGroup:
         r"""Return rows of the matrix as VGroups.
@@ -385,10 +375,7 @@ class Matrix(VMobject, metaclass=ConvertToOpenGL):
                     ).set_row_colors([RED,BLUE], GREEN)
                     self.add(m0)
         """
-        rows = self.get_rows()
-        for color, row in zip(colors, rows, strict=False):
-            row.set_color(color)
-        return self
+        pass
 
     def add_background_to_entries(self) -> Self:
         """Add a black background rectangle to the matrix,
@@ -411,7 +398,7 @@ class Matrix(VMobject, metaclass=ConvertToOpenGL):
         List[:class:`~.VGroup`]
             Each VGroup contains a row of the matrix.
         """
-        return self.mob_matrix
+        pass
 
     def get_entries(self) -> VGroup:
         """Return the individual entries of the matrix.
@@ -461,7 +448,7 @@ class Matrix(VMobject, metaclass=ConvertToOpenGL):
                         bra[k].set_color(colors[k])
                     self.add(m0)
         """
-        return self.brackets
+        pass
 
 
 class DecimalMatrix(Matrix):
@@ -624,22 +611,4 @@ def get_det_text(
                 self.add(matrix)
                 self.add(det)
     """
-    parens = MathTex("(", ")")
-    parens.scale(initial_scale_factor)
-    parens.stretch_to_fit_height(matrix.height)
-    l_paren, r_paren = parens.split()
-    l_paren.next_to(matrix, LEFT, buff=0.1)
-    r_paren.next_to(matrix, RIGHT, buff=0.1)
-    det = Tex("det")
-    det.scale(initial_scale_factor)
-    det.next_to(l_paren, LEFT, buff=0.1)
-    if background_rect:
-        det.add_background_rectangle()
-    det_text = VGroup(det, l_paren, r_paren)
-    if determinant is not None:
-        eq = MathTex("=")
-        eq.next_to(r_paren, RIGHT, buff=0.1)
-        result = MathTex(str(determinant))
-        result.next_to(eq, RIGHT, buff=0.2)
-        det_text.add(eq, result)
-    return det_text
+    pass

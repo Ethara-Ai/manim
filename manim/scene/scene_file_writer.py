@@ -301,9 +301,7 @@ class SceneFileWriter:
         :class:`str`
             The name of the directory.
         """
-        pixel_height = config["pixel_height"]
-        frame_rate = config["frame_rate"]
-        return f"{pixel_height}p{frame_rate}"
+        pass
 
     # Sound
     def init_audio(self) -> None:
@@ -428,27 +426,13 @@ class SceneFileWriter:
 
     def listen_and_write(self) -> None:
         """For internal use only: blocks until new frame is available on the queue."""
-        while True:
-            num_frames, frame_data = self.queue.get()
-            if frame_data is None:
-                break
-
-            self.encode_and_write_frame(frame_data, num_frames)
+        pass
 
     def encode_and_write_frame(self, frame: PixelArray, num_frames: int) -> None:
         """For internal use only: takes a given frame in ``np.ndarray`` format and
         writes it to the stream
         """
-        for _ in range(num_frames):
-            # Notes: precomputing reusing packets does not work!
-            # I.e., you cannot do `packets = encode(...)`
-            # and reuse it, as it seems that `mux(...)`
-            # consumes the packet.
-            # The same issue applies for `av_frame`,
-            # reusing it renders weird-looking frames.
-            av_frame = av.VideoFrame.from_ndarray(frame, format="rgba")
-            for packet in self.video_stream.encode(av_frame):
-                self.video_container.mux(packet)
+        pass
 
     def write_frame(
         self, frame_or_renderer: PixelArray | OpenGLRenderer, num_frames: int = 1

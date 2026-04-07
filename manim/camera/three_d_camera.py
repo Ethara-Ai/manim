@@ -83,11 +83,11 @@ class ThreeDCamera(Camera):
 
     @property
     def frame_center(self) -> Point3D:
-        return self._frame_center.points[0]
+        pass
 
     @frame_center.setter
     def frame_center(self, point: Point3DLike) -> None:
-        self._frame_center.move_to(point)
+        pass
 
     def capture_mobjects(self, mobjects: Iterable[Mobject], **kwargs: Any) -> None:
         self.reset_rotation_matrix()
@@ -155,12 +155,7 @@ class ThreeDCamera(Camera):
         rot_matrix = self.get_rotation_matrix()
 
         def z_key(mob: Mobject) -> float:
-            if not (hasattr(mob, "shade_in_3d") and mob.shade_in_3d):
-                return np.inf  # type: ignore[no-any-return]
-            # Assign a number to a three dimensional mobjects
-            # based on how close it is to the camera
-            distance: float = np.dot(mob.get_z_index_reference_point(), rot_matrix.T)[2]
-            return distance
+            pass
 
         return sorted(mobjects, key=z_key)
 
@@ -213,7 +208,7 @@ class ThreeDCamera(Camera):
         float
             The zoom amount of the camera.
         """
-        return self.zoom_tracker.get_value()
+        pass
 
     def set_phi(self, value: float) -> None:
         """Sets the polar angle i.e the angle between Z_AXIS and Camera through ORIGIN in radians.
@@ -223,7 +218,7 @@ class ThreeDCamera(Camera):
         value
             The new value of the polar angle in radians.
         """
-        self.phi_tracker.set_value(value)
+        pass
 
     def set_theta(self, value: float) -> None:
         """Sets the azimuthal angle i.e the angle that spins the camera around Z_AXIS in radians.
@@ -233,7 +228,7 @@ class ThreeDCamera(Camera):
         value
             The new value of the azimuthal angle in radians.
         """
-        self.theta_tracker.set_value(value)
+        pass
 
     def set_focal_distance(self, value: float) -> None:
         """Sets the focal_distance of the Camera.
@@ -243,7 +238,7 @@ class ThreeDCamera(Camera):
         value
             The focal_distance of the Camera.
         """
-        self.focal_distance_tracker.set_value(value)
+        pass
 
     def set_gamma(self, value: float) -> None:
         """Sets the angle of rotation of the camera about the vector from the ORIGIN to the Camera.
@@ -253,7 +248,7 @@ class ThreeDCamera(Camera):
         value
             The new angle of rotation of the camera.
         """
-        self.gamma_tracker.set_value(value)
+        pass
 
     def set_zoom(self, value: float) -> None:
         """Sets the zoom amount of the camera.
@@ -263,7 +258,7 @@ class ThreeDCamera(Camera):
         value
             The zoom amount of the camera.
         """
-        self.zoom_tracker.set_value(value)
+        pass
 
     def reset_rotation_matrix(self) -> None:
         """Sets the value of self.rotation_matrix to
@@ -316,28 +311,7 @@ class ThreeDCamera(Camera):
         np.array
             The points after projecting.
         """
-        frame_center = self.frame_center
-        focal_distance = self.get_focal_distance()
-        zoom = self.get_zoom()
-        rot_matrix = self.get_rotation_matrix()
-
-        points = points - frame_center
-        points = np.dot(points, rot_matrix.T)
-        zs = points[:, 2]
-        for i in 0, 1:
-            if self.exponential_projection:
-                # Proper projection would involve multiplying
-                # x and y by d / (d-z).  But for points with high
-                # z value that causes weird artifacts, and applying
-                # the exponential helps smooth it out.
-                factor = np.exp(zs / focal_distance)
-                lt0 = zs < 0
-                factor[lt0] = focal_distance / (focal_distance - zs[lt0])
-            else:
-                factor = focal_distance / (focal_distance - zs)
-                factor[(focal_distance - zs) < 0] = 10**6
-            points[:, i] *= factor * zoom
-        return points
+        pass
 
     def project_point(self, point: Point3D) -> Point3D:
         """Applies the current rotation_matrix as a projection
@@ -353,26 +327,14 @@ class ThreeDCamera(Camera):
         np.array
             The point after projection.
         """
-        return self.project_points(point.reshape((1, 3)))[0, :]
+        pass
 
     def transform_points_pre_display(
         self,
         mobject: Mobject,
         points: Point3D_Array,
     ) -> Point3D_Array:  # TODO: Write Docstrings for this Method.
-        points = super().transform_points_pre_display(mobject, points)
-        fixed_orientation = mobject in self.fixed_orientation_mobjects
-        fixed_in_frame = mobject in self.fixed_in_frame_mobjects
-
-        if fixed_in_frame:
-            return points
-        if fixed_orientation:
-            center_func = self.fixed_orientation_mobjects[mobject]
-            center = center_func()
-            new_center = self.project_point(center)
-            return points + (new_center - center)
-        else:
-            return self.project_points(points)
+        pass
 
     def add_fixed_orientation_mobjects(
         self,
@@ -397,22 +359,7 @@ class ThreeDCamera(Camera):
             The function which returns the centerpoint
             with respect to which the mobject will be oriented, by default None
         """
-
-        # This prevents the computation of mobject.get_center
-        # every single time a projection happens
-        def get_static_center_func(mobject: Mobject) -> Callable[[], Point3D]:
-            point = mobject.get_center()
-            return lambda: point
-
-        for mobject in mobjects:
-            if center_func:
-                func = center_func
-            elif use_static_center_func:
-                func = get_static_center_func(mobject)
-            else:
-                func = mobject.get_center
-            for submob in mobject.get_family():
-                self.fixed_orientation_mobjects[submob] = func
+        pass
 
     def add_fixed_in_frame_mobjects(self, *mobjects: Mobject) -> None:
         """This method allows the mobject to have a fixed position,
@@ -427,8 +374,7 @@ class ThreeDCamera(Camera):
         **mobjects
             The mobject to fix in frame.
         """
-        for mobject in extract_mobject_family_members(mobjects):
-            self.fixed_in_frame_mobjects.add(mobject)
+        pass
 
     def remove_fixed_orientation_mobjects(self, *mobjects: Mobject) -> None:
         """If a mobject was fixed in its orientation by passing it through
@@ -440,9 +386,7 @@ class ThreeDCamera(Camera):
         mobjects
             The mobjects whose orientation need not be fixed any longer.
         """
-        for mobject in extract_mobject_family_members(mobjects):
-            if mobject in self.fixed_orientation_mobjects:
-                del self.fixed_orientation_mobjects[mobject]
+        pass
 
     def remove_fixed_in_frame_mobjects(self, *mobjects: Mobject) -> None:
         """If a mobject was fixed in frame by passing it through
@@ -454,6 +398,4 @@ class ThreeDCamera(Camera):
         mobjects
             The mobjects which need not be fixed in frame any longer.
         """
-        for mobject in extract_mobject_family_members(mobjects):
-            if mobject in self.fixed_in_frame_mobjects:
-                self.fixed_in_frame_mobjects.remove(mobject)
+        pass

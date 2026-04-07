@@ -166,15 +166,11 @@ class Transform(Animation):
 
     @property
     def path_arc(self) -> float:
-        return self._path_arc
+        pass
 
     @path_arc.setter
     def path_arc(self, path_arc: float) -> None:
-        self._path_arc = path_arc
-        self._path_func = path_along_arc(
-            arc_angle=self._path_arc,
-            axis=self.path_arc_axis,
-        )
+        pass
 
     @property
     def path_func(
@@ -692,9 +688,7 @@ class ApplyComplexFunction(ApplyMethod):
         super().__init__(method, function, **kwargs)
 
     def _init_path_func(self) -> None:
-        func1 = self.function(complex(1))
-        self.path_arc = np.log(func1).imag
-        super()._init_path_func()
+        pass
 
 
 ###

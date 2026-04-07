@@ -95,17 +95,7 @@ class OpenGLPMobject(OpenGLMobject):
 
     def thin_out(self, factor=5):
         """Removes all but every nth point for n = factor"""
-        for mob in self.family_members_with_points():
-            num_points = mob.get_num_points()
-
-            def thin_func(num_points=num_points):
-                return np.arange(0, num_points, factor)
-
-            if len(mob.points) == len(mob.rgbas):
-                mob.set_rgba_array_direct(mob.rgbas[thin_func()])
-            mob.set_points(mob.points[thin_func()])
-
-        return self
+        pass
 
     def set_color_by_gradient(self, *colors):
         self.rgbas = np.array(
@@ -120,50 +110,23 @@ class OpenGLPMobject(OpenGLMobject):
         inner_color=WHITE,
         outer_color=BLACK,
     ):
-        start_rgba, end_rgba = list(map(color_to_rgba, [inner_color, outer_color]))
-        if center is None:
-            center = self.get_center()
-        for mob in self.family_members_with_points():
-            distances = np.abs(self.points - center)
-            alphas = np.linalg.norm(distances, axis=1) / radius
-
-            mob.rgbas = np.array(
-                np.array(
-                    [interpolate(start_rgba, end_rgba, alpha) for alpha in alphas],
-                ),
-            )
-        return self
+        pass
 
     def match_colors(self, pmobject):
-        self.rgbas[:] = resize_with_interpolation(pmobject.rgbas, self.get_num_points())
-        return self
+        pass
 
     def fade_to(self, color, alpha, family=True):
-        rgbas = interpolate(self.rgbas, color_to_rgba(color), alpha)
-        for mob in self.submobjects:
-            mob.fade_to(color, alpha, family)
-        self.set_rgba_array_direct(rgbas)
-        return self
+        pass
 
     def filter_out(self, condition):
-        for mob in self.family_members_with_points():
-            to_keep = ~np.apply_along_axis(condition, 1, mob.points)
-            for key in mob.data:
-                mob.data[key] = mob.data[key][to_keep]
-        return self
+        pass
 
     def sort_points(self, function=lambda p: p[0]):
         """function is any map from R^3 to R"""
-        for mob in self.family_members_with_points():
-            indices = np.argsort(np.apply_along_axis(function, 1, mob.points))
-            for key in mob.data:
-                mob.data[key] = mob.data[key][indices]
-        return self
+        pass
 
     def ingest_submobjects(self):
-        for key in self.data:
-            self.data[key] = np.vstack([sm.data[key] for sm in self.get_family()])
-        return self
+        pass
 
     def point_from_proportion(self, alpha):
         index = alpha * (self.get_num_points() - 1)
@@ -195,9 +158,7 @@ class OpenGLPGroup(OpenGLPMobject):
         self.add(*pmobs)
 
     def fade_to(self, color, alpha, family=True):
-        if family:
-            for mob in self.submobjects:
-                mob.fade_to(color, alpha, family)
+        pass
 
 
 class OpenGLPMPoint(OpenGLPMobject):

@@ -28,11 +28,11 @@ class ScreenRectangle(Rectangle):
         When set, the width is stretched to accommodate
         the new aspect ratio.
         """
-        return self.width / self.height
+        pass
 
     @aspect_ratio.setter
     def aspect_ratio(self, value: float) -> None:
-        self.stretch_to_fit_width(value * self.height)
+        pass
 
 
 class FullScreenRectangle(ScreenRectangle):

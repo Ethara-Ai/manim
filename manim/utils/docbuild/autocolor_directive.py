@@ -28,7 +28,7 @@ class ManimColorModuleDocumenter(Directive):
     def add_directive_header(self, sig: str) -> None:
         # TODO: The Directive class has no method named
         # add_directive_header.
-        super().add_directive_header(sig)  # type: ignore[misc]
+        pass
 
     def run(self) -> list[nodes.Element]:
         module_name = self.arguments[0]

@@ -117,86 +117,11 @@ else:
                 CLI flag.
 
             """
-            if cell:
-                exec(cell, local_ns)
-
-            args = line.split()
-            if not len(args) or "-h" in args or "--help" in args or "--version" in args:
-                main(args, standalone_mode=False, prog_name="manim")
-                return
-
-            modified_args = self.add_additional_args(args)
-            args = main(modified_args, standalone_mode=False, prog_name="manim")
-            assert isinstance(local_ns, dict)
-            with tempconfig(local_ns.get("config", {})):
-                config.digest_args(args)
-
-                renderer = None
-                if config.renderer == RendererType.OPENGL:
-                    from manim.renderer.opengl_renderer import OpenGLRenderer
-
-                    renderer = OpenGLRenderer()
-
-                try:
-                    SceneClass = local_ns[config["scene_names"][0]]
-                    scene = SceneClass(renderer=renderer)
-                    scene.render()
-                finally:
-                    # Shader cache becomes invalid as the context is destroyed
-                    shader_program_cache.clear()
-
-                    # Close OpenGL window here instead of waiting for the main thread to
-                    # finish causing the window to stay open and freeze
-                    if renderer is not None and renderer.window is not None:
-                        renderer.window.close()
-
-                if config["output_file"] is None:
-                    logger.info("No output file produced")
-                    return
-
-                local_path = Path(config["output_file"]).relative_to(Path.cwd())
-                tmpfile = (
-                    Path(config["media_dir"])
-                    / "jupyter"
-                    / f"{_generate_file_name()}{local_path.suffix}"
-                )
-
-                if local_path in self.rendered_files:
-                    self.rendered_files[local_path].unlink()
-                self.rendered_files[local_path] = tmpfile
-                tmpfile.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(local_path, tmpfile)
-
-                file_type = mimetypes.guess_type(config["output_file"])[0]
-                assert isinstance(file_type, str)
-                embed = config["media_embed"]
-                if not embed:
-                    # videos need to be embedded when running in google colab.
-                    # do this automatically in case config.media_embed has not been
-                    # set explicitly.
-                    embed = "google.colab" in str(get_ipython())
-
-                if file_type.startswith("image"):
-                    result = Image(filename=config["output_file"])
-                else:
-                    result = Video(
-                        tmpfile,
-                        html_attributes=f'controls autoplay loop style="max-width: {config["media_width"]};"',
-                        embed=embed,
-                    )
-
-                display(result)
+            pass
 
         def add_additional_args(self, args: list[str]) -> list[str]:
-            additional_args = ["--jupyter"]
-            # Use webm to support transparency
-            if "-t" in args and "--format" not in args:
-                additional_args += ["--format", "webm"]
-            return additional_args + args[:-1] + [""] + [args[-1]]
+            pass
 
 
 def _generate_file_name() -> str:
-    val: str = (
-        config["scene_names"][0] + "@" + datetime.now().strftime("%Y-%m-%d@%H-%M-%S")
-    )
-    return val
+    pass

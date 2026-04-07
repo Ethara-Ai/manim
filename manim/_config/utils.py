@@ -435,10 +435,7 @@ class ManimConfig(MutableMapping):
     # helper type-checking methods
     def _set_from_list(self, key: str, val: Any, values: list[Any]) -> None:
         """Set ``key`` to ``val`` if ``val`` is contained in ``values``."""
-        if val in values:
-            self._d[key] = val
-        else:
-            raise ValueError(f"attempted to set {key} to {val}; must be in {values}")
+        pass
 
     def _set_from_enum(self, key: str, enum_value: Any, enum_class: EnumMeta) -> None:
         """Set ``key`` to the enum object with value ``enum_value`` in the given
@@ -463,7 +460,7 @@ class ManimConfig(MutableMapping):
             ...
             ValueError: 42 is not a valid Fruit
         """
-        self._d[key] = enum_class(enum_value)
+        pass
 
     def _set_boolean(self, key: str, val: Any) -> None:
         """Set ``key`` to ``val`` if ``val`` is Boolean."""
@@ -473,35 +470,19 @@ class ManimConfig(MutableMapping):
             raise ValueError(f"{key} must be boolean")
 
     def _set_tuple(self, key: str, val: tuple[Any]) -> None:
-        if isinstance(val, tuple):
-            self._d[key] = val
-        else:
-            raise ValueError(f"{key} must be tuple")
+        pass
 
     def _set_str(self, key: str, val: Any) -> None:
         """Set ``key`` to ``val`` if ``val`` is a string."""
-        if isinstance(val, str):
-            self._d[key] = val
-        elif not val:
-            self._d[key] = ""
-        else:
-            raise ValueError(f"{key} must be str or falsy value")
+        pass
 
     def _set_between(self, key: str, val: float, lo: float, hi: float) -> None:
         """Set ``key`` to ``val`` if lo <= val <= hi."""
-        if lo <= val <= hi:
-            self._d[key] = val
-        else:
-            raise ValueError(f"{key} must be {lo} <= {key} <= {hi}")
+        pass
 
     def _set_int_between(self, key: str, val: int, lo: int, hi: int) -> None:
         """Set ``key`` to ``val`` if lo <= val <= hi."""
-        if lo <= val <= hi:
-            self._d[key] = val
-        else:
-            raise ValueError(
-                f"{key} must be an integer such that {lo} <= {key} <= {hi}",
-            )
+        pass
 
     def _set_pos_number(self, key: str, val: int, allow_inf: bool) -> None:
         """Set ``key`` to ``val`` if ``val`` is a positive integer."""
@@ -901,47 +882,47 @@ class ManimConfig(MutableMapping):
     @property
     def preview(self) -> bool:
         """Whether to play the rendered movie (-p)."""
-        return self._d["preview"] or self._d["enable_gui"]
+        pass
 
     @preview.setter
     def preview(self, value: bool) -> None:
-        self._set_boolean("preview", value)
+        pass
 
     @property
     def show_in_file_browser(self) -> bool:
         """Whether to show the output file in the file browser (-f)."""
-        return self._d["show_in_file_browser"]
+        pass
 
     @show_in_file_browser.setter
     def show_in_file_browser(self, value: bool) -> None:
-        self._set_boolean("show_in_file_browser", value)
+        pass
 
     @property
     def progress_bar(self) -> str:
         """Whether to show progress bars while rendering animations."""
-        return self._d["progress_bar"]
+        pass
 
     @progress_bar.setter
     def progress_bar(self, value: str) -> None:
-        self._set_from_list("progress_bar", value, ["none", "display", "leave"])
+        pass
 
     @property
     def log_to_file(self) -> bool:
         """Whether to save logs to a file."""
-        return self._d["log_to_file"]
+        pass
 
     @log_to_file.setter
     def log_to_file(self, value: bool) -> None:
-        self._set_boolean("log_to_file", value)
+        pass
 
     @property
     def notify_outdated_version(self) -> bool:
         """Whether to notify if there is a version update available."""
-        return self._d["notify_outdated_version"]
+        pass
 
     @notify_outdated_version.setter
     def notify_outdated_version(self, value: bool) -> None:
-        self._set_boolean("notify_outdated_version", value)
+        pass
 
     @property
     def write_to_movie(self) -> bool:
@@ -955,389 +936,342 @@ class ManimConfig(MutableMapping):
     @property
     def save_last_frame(self) -> bool:
         """Whether to save the last frame of the scene as an image file (-s)."""
-        return self._d["save_last_frame"]
+        pass
 
     @save_last_frame.setter
     def save_last_frame(self, value: bool) -> None:
-        self._set_boolean("save_last_frame", value)
+        pass
 
     @property
     def write_all(self) -> bool:
         """Whether to render all scenes in the input file (-a)."""
-        return self._d["write_all"]
+        pass
 
     @write_all.setter
     def write_all(self, value: bool) -> None:
-        self._set_boolean("write_all", value)
+        pass
 
     @property
     def save_pngs(self) -> bool:
         """Whether to save all frames in the scene as images files (-g)."""
-        return self._d["save_pngs"]
+        pass
 
     @save_pngs.setter
     def save_pngs(self, value: bool) -> None:
-        self._set_boolean("save_pngs", value)
+        pass
 
     @property
     def save_as_gif(self) -> bool:
         """Whether to save the rendered scene in .gif format (-i)."""
-        return self._d["save_as_gif"]
+        pass
 
     @save_as_gif.setter
     def save_as_gif(self, value: bool) -> None:
-        self._set_boolean("save_as_gif", value)
+        pass
 
     @property
     def save_sections(self) -> bool:
         """Whether to save single videos for each section in addition to the movie file."""
-        return self._d["save_sections"]
+        pass
 
     @save_sections.setter
     def save_sections(self, value: bool) -> None:
-        self._set_boolean("save_sections", value)
+        pass
 
     @property
     def enable_wireframe(self) -> bool:
         """Whether to enable wireframe debugging mode in opengl."""
-        return self._d["enable_wireframe"]
+        pass
 
     @enable_wireframe.setter
     def enable_wireframe(self, value: bool) -> None:
-        self._set_boolean("enable_wireframe", value)
+        pass
 
     @property
     def force_window(self) -> bool:
         """Whether to force window when using the opengl renderer."""
-        return self._d["force_window"]
+        pass
 
     @force_window.setter
     def force_window(self, value: bool) -> None:
-        self._set_boolean("force_window", value)
+        pass
 
     @property
     def no_latex_cleanup(self) -> bool:
         """Prevents deletion of .aux, .dvi, and .log files produced by Tex and MathTex."""
-        return self._d["no_latex_cleanup"]
+        pass
 
     @no_latex_cleanup.setter
     def no_latex_cleanup(self, value: bool) -> None:
-        self._set_boolean("no_latex_cleanup", value)
+        pass
 
     @property
     def preview_command(self) -> str:
-        return self._d["preview_command"]
+        pass
 
     @preview_command.setter
     def preview_command(self, value: str) -> None:
-        self._set_str("preview_command", value)
+        pass
 
     @property
     def verbosity(self) -> str:
         """Logger verbosity; "DEBUG", "INFO", "WARNING", "ERROR", or "CRITICAL" (-v)."""
-        return self._d["verbosity"]
+        pass
 
     @verbosity.setter
     def verbosity(self, val: str) -> None:
-        self._set_from_list(
-            "verbosity",
-            val,
-            ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        )
-        logger.setLevel(val)
+        pass
 
     @property
     def format(self) -> str | None:
         """File format; "png", "gif", "mp4", "webm" or "mov"."""
-        return self._d["format"]
+        pass
 
     @format.setter
     def format(self, val: str) -> None:
-        self._set_from_list(
-            "format",
-            val,
-            [None, "png", "gif", "mp4", "mov", "webm"],
-        )
-        self.resolve_movie_file_extension(self.transparent)
-        if self.format == "webm":
-            logger.warning(
-                "Output format set as webm, this can be slower than other formats",
-            )
+        pass
 
     @property
     def ffmpeg_loglevel(self) -> str:
         """Verbosity level of ffmpeg (no flag)."""
-        return self._d["ffmpeg_loglevel"]
+        pass
 
     @ffmpeg_loglevel.setter
     def ffmpeg_loglevel(self, val: str) -> None:
-        self._set_from_list(
-            "ffmpeg_loglevel",
-            val,
-            ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        )
-        logging.getLogger("libav").setLevel(self.ffmpeg_loglevel)
+        pass
 
     @property
     def media_embed(self) -> bool | None:
         """Whether to embed videos in Jupyter notebook."""
-        return self._d["media_embed"]
+        pass
 
     @media_embed.setter
     def media_embed(self, value: bool) -> None:
-        self._set_boolean("media_embed", value)
+        pass
 
     @property
     def media_width(self) -> str:
         """Media width in Jupyter notebook."""
-        return self._d["media_width"]
+        pass
 
     @media_width.setter
     def media_width(self, value: str) -> None:
-        self._set_str("media_width", value)
+        pass
 
     @property
     def pixel_width(self) -> int:
         """Frame width in pixels (--resolution, -r)."""
-        return self._d["pixel_width"]
+        pass
 
     @pixel_width.setter
     def pixel_width(self, value: int) -> None:
-        self._set_pos_number("pixel_width", value, False)
+        pass
 
     @property
     def pixel_height(self) -> int:
         """Frame height in pixels (--resolution, -r)."""
-        return self._d["pixel_height"]
+        pass
 
     @pixel_height.setter
     def pixel_height(self, value: int) -> None:
-        self._set_pos_number("pixel_height", value, False)
+        pass
 
     @property
     def aspect_ratio(self) -> float:
         """Aspect ratio (width / height) in pixels (--resolution, -r)."""
-        assert isinstance(self._d["pixel_width"], int)
-        assert isinstance(self._d["pixel_height"], int)
-        return self._d["pixel_width"] / self._d["pixel_height"]
+        pass
 
     @property
     def frame_height(self) -> float:
         """Frame height in logical units (no flag)."""
-        return self._d["frame_height"]
+        pass
 
     @frame_height.setter
     def frame_height(self, value: float) -> None:
-        self._d.__setitem__("frame_height", value)
+        pass
 
     @property
     def frame_width(self) -> float:
         """Frame width in logical units (no flag)."""
-        return self._d["frame_width"]
+        pass
 
     @frame_width.setter
     def frame_width(self, value: float) -> None:
-        self._d.__setitem__("frame_width", value)
+        pass
 
     @property
     def frame_y_radius(self) -> float:
         """Half the frame height (no flag)."""
-        return self._d["frame_height"] / 2  # type: ignore[operator]
+        pass
 
     @frame_y_radius.setter
     def frame_y_radius(self, value: float) -> None:
-        self._d.__setitem__("frame_y_radius", value) or self._d.__setitem__(  # type: ignore[func-returns-value]
-            "frame_height", 2 * value
-        )
+        pass
 
     @property
     def frame_x_radius(self) -> float:
         """Half the frame width (no flag)."""
-        return self._d["frame_width"] / 2  # type: ignore[operator]
+        pass
 
     @frame_x_radius.setter
     def frame_x_radius(self, value: float) -> None:
-        self._d.__setitem__("frame_x_radius", value) or self._d.__setitem__(  # type: ignore[func-returns-value]
-            "frame_width", 2 * value
-        )
+        pass
 
     @property
     def top(self) -> Vector3D:
         """Coordinate at the center top of the frame."""
-        return self.frame_y_radius * constants.UP
+        pass
 
     @property
     def bottom(self) -> Vector3D:
         """Coordinate at the center bottom of the frame."""
-        return self.frame_y_radius * constants.DOWN
+        pass
 
     @property
     def left_side(self) -> Vector3D:
         """Coordinate at the middle left of the frame."""
-        return self.frame_x_radius * constants.LEFT
+        pass
 
     @property
     def right_side(self) -> Vector3D:
         """Coordinate at the middle right of the frame."""
-        return self.frame_x_radius * constants.RIGHT
+        pass
 
     @property
     def frame_rate(self) -> float:
         """Frame rate in frames per second."""
-        return self._d["frame_rate"]
+        pass
 
     @frame_rate.setter
     def frame_rate(self, value: float) -> None:
-        self._d.__setitem__("frame_rate", value)
+        pass
 
     # TODO: This was parsed before maybe add ManimColor(val), but results in circular import
     @property
     def background_color(self) -> ManimColor:
         """Background color of the scene (-c)."""
-        return self._d["background_color"]
+        pass
 
     @background_color.setter
     def background_color(self, value: Any) -> None:
-        self._d.__setitem__("background_color", ManimColor(value))
+        pass
 
     @property
     def from_animation_number(self) -> int:
         """Start rendering animations at this number (-n)."""
-        return self._d["from_animation_number"]
+        pass
 
     @from_animation_number.setter
     def from_animation_number(self, value: int) -> None:
-        self._d.__setitem__("from_animation_number", value)
+        pass
 
     @property
     def upto_animation_number(self) -> int:
         """Stop rendering animations at this number. Use -1 to avoid skipping (-n)."""
-        return self._d["upto_animation_number"]
+        pass
 
     @upto_animation_number.setter
     def upto_animation_number(self, value: int) -> None:
-        self._set_pos_number("upto_animation_number", value, True)
+        pass
 
     @property
     def max_files_cached(self) -> int:
         """Maximum number of files cached.  Use -1 for infinity (no flag)."""
-        return self._d["max_files_cached"]
+        pass
 
     @max_files_cached.setter
     def max_files_cached(self, value: int) -> None:
-        self._set_pos_number("max_files_cached", value, True)
+        pass
 
     @property
     def window_monitor(self) -> int:
         """The monitor on which the scene will be rendered."""
-        return self._d["window_monitor"]
+        pass
 
     @window_monitor.setter
     def window_monitor(self, value: int) -> None:
-        self._set_pos_number("window_monitor", value, True)
+        pass
 
     @property
     def flush_cache(self) -> bool:
         """Whether to delete all the cached partial movie files."""
-        return self._d["flush_cache"]
+        pass
 
     @flush_cache.setter
     def flush_cache(self, value: bool) -> None:
-        self._set_boolean("flush_cache", value)
+        pass
 
     @property
     def disable_caching(self) -> bool:
         """Whether to use scene caching."""
-        return self._d["disable_caching"]
+        pass
 
     @disable_caching.setter
     def disable_caching(self, value: bool) -> None:
-        self._set_boolean("disable_caching", value)
+        pass
 
     @property
     def disable_caching_warning(self) -> bool:
         """Whether a warning is raised if there are too much submobjects to hash."""
-        return self._d["disable_caching_warning"]
+        pass
 
     @disable_caching_warning.setter
     def disable_caching_warning(self, value: bool) -> None:
-        self._set_boolean("disable_caching_warning", value)
+        pass
 
     @property
     def movie_file_extension(self) -> str:
         """Either .mp4, .webm or .mov."""
-        return self._d["movie_file_extension"]
+        pass
 
     @movie_file_extension.setter
     def movie_file_extension(self, value: str) -> None:
-        self._set_from_list("movie_file_extension", value, [".mp4", ".mov", ".webm"])
+        pass
 
     @property
     def background_opacity(self) -> float:
         """A number between 0.0 (fully transparent) and 1.0 (fully opaque)."""
-        return self._d["background_opacity"]
+        pass
 
     @background_opacity.setter
     def background_opacity(self, value: float) -> None:
-        self._set_between("background_opacity", value, 0, 1)
-        if self.background_opacity < 1:
-            self.resolve_movie_file_extension(is_transparent=True)
+        pass
 
     @property
     def frame_size(self) -> tuple[int, int]:
         """Tuple with (pixel width, pixel height) (no flag)."""
-        return (self._d["pixel_width"], self._d["pixel_height"])
+        pass
 
     @frame_size.setter
     def frame_size(self, value: tuple[int, int]) -> None:
-        self._d.__setitem__("pixel_width", value[0]) or self._d.__setitem__(  # type: ignore[func-returns-value]
-            "pixel_height", value[1]
-        )
+        pass
 
     @property
     def quality(self) -> str | None:
         """Video quality (-q)."""
-        keys = ["pixel_width", "pixel_height", "frame_rate"]
-        q = {k: self[k] for k in keys}
-        for qual in constants.QUALITIES:
-            if all(q[k] == constants.QUALITIES[qual][k] for k in keys):  # type: ignore[literal-required]
-                return qual
-        return None
+        pass
 
     @quality.setter
     def quality(self, value: str | None) -> None:
-        if value is None:
-            return
-        if value not in constants.QUALITIES:
-            raise KeyError(f"quality must be one of {list(constants.QUALITIES.keys())}")
-        q = constants.QUALITIES[value]
-        self.frame_size = q["pixel_width"], q["pixel_height"]
-        self.frame_rate = q["frame_rate"]
+        pass
 
     @property
     def transparent(self) -> bool:
         """Whether the background opacity is less than 1.0 (-t)."""
-        assert isinstance(self._d["background_opacity"], float)
-        return self._d["background_opacity"] < 1.0
+        pass
 
     @transparent.setter
     def transparent(self, value: bool) -> None:
-        self._d["background_opacity"] = float(not value)
-        self.resolve_movie_file_extension(value)
+        pass
 
     @property
     def dry_run(self) -> bool:
         """Whether dry run is enabled."""
-        return self._d["dry_run"]
+        pass
 
     @dry_run.setter
     def dry_run(self, val: bool) -> None:
-        self._d["dry_run"] = val
-        if val:
-            self.write_to_movie = False
-            self.write_all = False
-            self.save_last_frame = False
-            self.format = None
+        pass
 
     @property
     def renderer(self) -> RendererType:
@@ -1363,7 +1297,7 @@ class ManimConfig(MutableMapping):
             >>> test_config.renderer = 'OpenGL'
             >>> test_config.renderer = 'cAirO'
         """
-        return self._d["renderer"]
+        pass
 
     @renderer.setter
     def renderer(self, value: str | RendererType) -> None:
@@ -1372,138 +1306,91 @@ class ManimConfig(MutableMapping):
         Takes care of switching inheritance bases using the
         :class:`.ConvertToOpenGL` metaclass.
         """
-        if isinstance(value, str):
-            value = value.lower()
-        renderer = RendererType(value)
-        try:
-            from manim.mobject.opengl.opengl_compatibility import ConvertToOpenGL
-            from manim.mobject.opengl.opengl_mobject import OpenGLMobject
-            from manim.mobject.opengl.opengl_vectorized_mobject import OpenGLVMobject
-
-            from ..mobject.mobject import Mobject
-            from ..mobject.types.vectorized_mobject import VMobject
-
-            for cls in ConvertToOpenGL._converted_classes:
-                if renderer == RendererType.OPENGL:
-                    conversion_dict = {
-                        Mobject: OpenGLMobject,
-                        VMobject: OpenGLVMobject,
-                    }
-                else:
-                    conversion_dict = {
-                        OpenGLMobject: Mobject,
-                        OpenGLVMobject: VMobject,
-                    }
-
-                cls.__bases__ = tuple(
-                    conversion_dict.get(base, base) for base in cls.__bases__
-                )
-        except ImportError:
-            # The renderer is set during the initial import of the
-            # library for the first time. The imports above cause an
-            # ImportError due to circular imports. However, the
-            # metaclass sets stuff up correctly in this case, so we
-            # can just do nothing.
-            pass
-
-        self._set_from_enum("renderer", renderer, RendererType)
+        pass
 
     @property
     def media_dir(self) -> str:
         """Main output directory.  See :meth:`ManimConfig.get_dir`."""
-        return self._d["media_dir"]
+        pass
 
     @media_dir.setter
     def media_dir(self, value: str | Path) -> None:
-        self._set_dir("media_dir", value)
+        pass
 
     @property
     def window_position(self) -> str:
         """Set the position of preview window. You can use directions, e.g. UL/DR/ORIGIN/LEFT...or the position(pixel) of the upper left corner of the window, e.g. '960,540'."""
-        return self._d["window_position"]
+        pass
 
     @window_position.setter
     def window_position(self, value: str) -> None:
-        self._d.__setitem__("window_position", value)
+        pass
 
     @property
     def window_size(self) -> str | tuple[int, ...]:
         """The size of the opengl window. 'default' to automatically scale the window based on the display monitor."""
-        return self._d["window_size"]
+        pass
 
     @window_size.setter
     def window_size(self, value: str | tuple[int, ...]) -> None:
-        self._d.__setitem__("window_size", value)
+        pass
 
     def resolve_movie_file_extension(self, is_transparent: bool) -> None:
-        prev_file_extension = self.movie_file_extension
-        if is_transparent:
-            self.movie_file_extension = ".webm" if self.format == "webm" else ".mov"
-        elif self.format == "webm":
-            self.movie_file_extension = ".webm"
-        elif self.format == "mov":
-            self.movie_file_extension = ".mov"
-        else:
-            self.movie_file_extension = ".mp4"
-        if self.movie_file_extension != prev_file_extension:
-            logger.warning(
-                f"Output format changed to '{self.movie_file_extension}' "
-                "to support transparency",
-            )
+        pass
 
     @property
     def enable_gui(self) -> bool:
         """Enable GUI interaction."""
-        return self._d["enable_gui"]
+        pass
 
     @enable_gui.setter
     def enable_gui(self, value: bool) -> None:
-        self._set_boolean("enable_gui", value)
+        pass
 
     @property
     def gui_location(self) -> tuple[int, ...]:
         """Location parameters for the GUI window (e.g., screen coordinates or layout settings)."""
-        return self._d["gui_location"]
+        pass
 
     @gui_location.setter
     def gui_location(self, value: tuple[Any]) -> None:
-        self._set_tuple("gui_location", value)
+        pass
 
     @property
     def fullscreen(self) -> bool:
         """Expand the window to its maximum possible size."""
-        return self._d["fullscreen"]
+        pass
 
     @fullscreen.setter
     def fullscreen(self, value: bool) -> None:
-        self._set_boolean("fullscreen", value)
+        pass
 
     @property
     def use_projection_fill_shaders(self) -> bool:
         """Use shaders for OpenGLVMobject fill which are compatible with transformation matrices."""
-        return self._d["use_projection_fill_shaders"]
+        pass
 
     @use_projection_fill_shaders.setter
     def use_projection_fill_shaders(self, value: bool) -> None:
-        self._set_boolean("use_projection_fill_shaders", value)
+        pass
 
     @property
     def use_projection_stroke_shaders(self) -> bool:
         """Use shaders for OpenGLVMobject stroke which are compatible with transformation matrices."""
-        return self._d["use_projection_stroke_shaders"]
+        pass
 
     @use_projection_stroke_shaders.setter
     def use_projection_stroke_shaders(self, value: bool) -> None:
-        self._set_boolean("use_projection_stroke_shaders", value)
+        pass
 
     @property
     def zero_pad(self) -> int:
         """PNG zero padding. A number between 0 (no zero padding) and 9 (9 columns minimum)."""
-        return self._d["zero_pad"]
+        pass
 
     @zero_pad.setter
     def zero_pad(self, value: int) -> None:
-        self._set_int_between("zero_pad", value, 0, 9)
+        pass
 
     def get_dir(self, key: str, **kwargs: Any) -> Path:
         """Resolve a config option that stores a directory.
@@ -1658,160 +1545,142 @@ class ManimConfig(MutableMapping):
         return Path(path) if path else None
 
     def _set_dir(self, key: str, val: str | Path) -> None:
-        if isinstance(val, Path):
-            self._d.__setitem__(key, str(val))
-        else:
-            self._d.__setitem__(key, val)
+        pass
 
     @property
     def assets_dir(self) -> str:
         """Directory to locate video assets (no flag)."""
-        return self._d["assets_dir"]
+        pass
 
     @assets_dir.setter
     def assets_dir(self, value: str | Path) -> None:
-        self._set_dir("assets_dir", value)
+        pass
 
     @property
     def log_dir(self) -> str:
         """Directory to place logs. See :meth:`ManimConfig.get_dir`."""
-        return self._d["log_dir"]
+        pass
 
     @log_dir.setter
     def log_dir(self, value: str | Path) -> None:
-        self._set_dir("log_dir", value)
+        pass
 
     @property
     def video_dir(self) -> str:
         """Directory to place videos (no flag). See :meth:`ManimConfig.get_dir`."""
-        return self._d["video_dir"]
+        pass
 
     @video_dir.setter
     def video_dir(self, value: str | Path) -> None:
-        self._set_dir("video_dir", value)
+        pass
 
     @property
     def sections_dir(self) -> str:
         """Directory to place section videos (no flag). See :meth:`ManimConfig.get_dir`."""
-        return self._d["sections_dir"]
+        pass
 
     @sections_dir.setter
     def sections_dir(self, value: str | Path) -> None:
-        self._set_dir("sections_dir", value)
+        pass
 
     @property
     def images_dir(self) -> str:
         """Directory to place images (no flag).  See :meth:`ManimConfig.get_dir`."""
-        return self._d["images_dir"]
+        pass
 
     @images_dir.setter
     def images_dir(self, value: str | Path) -> None:
-        self._set_dir("images_dir", value)
+        pass
 
     @property
     def text_dir(self) -> str:
         """Directory to place text (no flag).  See :meth:`ManimConfig.get_dir`."""
-        return self._d["text_dir"]
+        pass
 
     @text_dir.setter
     def text_dir(self, value: str | Path) -> None:
-        self._set_dir("text_dir", value)
+        pass
 
     @property
     def tex_dir(self) -> str:
         """Directory to place tex (no flag).  See :meth:`ManimConfig.get_dir`."""
-        return self._d["tex_dir"]
+        pass
 
     @tex_dir.setter
     def tex_dir(self, value: str | Path) -> None:
-        self._set_dir("tex_dir", value)
+        pass
 
     @property
     def partial_movie_dir(self) -> str:
         """Directory to place partial movie files (no flag).  See :meth:`ManimConfig.get_dir`."""
-        return self._d["partial_movie_dir"]
+        pass
 
     @partial_movie_dir.setter
     def partial_movie_dir(self, value: str | Path) -> None:
-        self._set_dir("partial_movie_dir", value)
+        pass
 
     @property
     def custom_folders(self) -> str:
         """Whether to use custom folder output."""
-        return self._d["custom_folders"]
+        pass
 
     @custom_folders.setter
     def custom_folders(self, value: str | Path) -> None:
-        self._set_dir("custom_folders", value)
+        pass
 
     @property
     def input_file(self) -> str | Path:
         """Input file name."""
-        return self._d["input_file"]
+        pass
 
     @input_file.setter
     def input_file(self, value: str | Path) -> None:
-        self._set_dir("input_file", value)
+        pass
 
     @property
     def output_file(self) -> str:
         """Output file name (-o)."""
-        return self._d["output_file"]
+        pass
 
     @output_file.setter
     def output_file(self, value: str | Path) -> None:
-        self._set_dir("output_file", value)
+        pass
 
     @property
     def scene_names(self) -> list[str]:
         """Scenes to play from file."""
-        return self._d["scene_names"]
+        pass
 
     @scene_names.setter
     def scene_names(self, value: list[str]) -> None:
-        self._d.__setitem__("scene_names", value)
+        pass
 
     @property
     def tex_template(self) -> TexTemplate:
         """Template used when rendering Tex.  See :class:`.TexTemplate`."""
-        if not hasattr(self, "_tex_template") or not self._tex_template:  # type: ignore[has-type]
-            fn = self._d["tex_template_file"]
-            if fn:
-                self._tex_template = TexTemplate.from_file(fn)
-            else:
-                self._tex_template = TexTemplate()
-        return self._tex_template
+        pass
 
     @tex_template.setter
     def tex_template(self, val: TexTemplate) -> None:
-        if isinstance(val, TexTemplate):
-            self._tex_template = val
+        pass
 
     @property
     def tex_template_file(self) -> Path:
         """File to read Tex template from (no flag).  See :class:`.TexTemplate`."""
-        return self._d["tex_template_file"]
+        pass
 
     @tex_template_file.setter
     def tex_template_file(self, val: str) -> None:
-        if val:
-            if not os.access(val, os.R_OK):
-                logger.warning(
-                    f"Custom TeX template {val} not found or not readable.",
-                )
-            else:
-                self._d["tex_template_file"] = Path(val)
-        else:
-            self._d["tex_template_file"] = val  # actually set the falsy value
+        pass
 
     @property
     def plugins(self) -> list[str]:
         """List of plugins to enable."""
-        return self._d["plugins"]
+        pass
 
     @plugins.setter
     def plugins(self, value: list[str]) -> None:
-        self._d["plugins"] = value
+        pass
 
     @property
     def seed(self) -> int | None:

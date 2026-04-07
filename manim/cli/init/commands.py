@@ -43,19 +43,7 @@ def select_resolution() -> tuple[int, int]:
     tuple[int, int]
         Tuple containing height and width.
     """
-    resolution_options: list[tuple[int, int]] = [
-        (quality[1]["pixel_height"], quality[1]["pixel_width"])
-        for quality in QUALITIES.items()
-    ]
-    resolution_options.pop()
-    choice = click.prompt(
-        "\nSelect resolution:\n",
-        type=cloup.Choice([f"{i[0]}p" for i in resolution_options]),
-        show_default=False,
-        default="480p",
-    )
-    matches = [res for res in resolution_options if f"{res[0]}p" == choice]
-    return matches[0]
+    pass
 
 
 def update_cfg(cfg_dict: dict[str, Any], project_cfg_path: Path) -> None:
@@ -70,18 +58,7 @@ def update_cfg(cfg_dict: dict[str, Any], project_cfg_path: Path) -> None:
     project_cfg_path
         Path of the ``manim.cfg`` file.
     """
-    config = configparser.ConfigParser()
-    config.read(project_cfg_path)
-    cli_config = config["CLI"]
-    for key, value in cfg_dict.items():
-        if key == "resolution":
-            cli_config["pixel_height"] = str(value[0])
-            cli_config["pixel_width"] = str(value[1])
-        else:
-            cli_config[key] = str(value)
-
-    with project_cfg_path.open("w") as conf:
-        config.write(conf)
+    pass
 
 
 @cloup.command(
@@ -102,44 +79,7 @@ def project(default_settings: bool, **kwargs: Any) -> None:
 
     PROJECT_NAME is the name of the folder in which the new project will be initialized.
     """
-    project_name: Path
-    if kwargs["project_name"]:
-        project_name = kwargs["project_name"]
-    else:
-        project_name = click.prompt("Project Name", type=Path)
-
-    # in the future when implementing a full template system. Choices are going to be saved in some sort of config file for templates
-    template_name = click.prompt(
-        "Template",
-        type=click.Choice(get_template_names(), False),
-        default="Default",
-    )
-
-    if project_name.is_dir():
-        console.print(
-            f"\nFolder [red]{project_name}[/red] exists. Please type another name\n",
-        )
-    else:
-        project_name.mkdir()
-        new_cfg: dict[str, Any] = {}
-        new_cfg_path = Path.resolve(project_name / "manim.cfg")
-
-        if not default_settings:
-            for key, value in CFG_DEFAULTS.items():
-                if key == "scene_names":
-                    new_cfg[key] = template_name + "Template"
-                elif key == "resolution":
-                    new_cfg[key] = select_resolution()
-                else:
-                    new_cfg[key] = click.prompt(f"\n{key}", default=value)
-
-            console.print("\n", new_cfg)
-            if click.confirm("Do you want to continue?", default=True, abort=True):
-                copy_template_files(project_name, template_name)
-                update_cfg(new_cfg, new_cfg_path)
-        else:
-            copy_template_files(project_name, template_name)
-            update_cfg(CFG_DEFAULTS, new_cfg_path)
+    pass
 
 
 @cloup.command(
@@ -156,34 +96,7 @@ def scene(**kwargs: Any) -> None:
 
     FILE is the name of file in which the SCENE will be inserted.
     """
-    template_name: str = click.prompt(
-        "template",
-        type=click.Choice(get_template_names(), False),
-        default="Default",
-    )
-    scene = (get_template_path() / f"{template_name}.mtp").resolve().read_text()
-    scene = scene.replace(template_name + "Template", kwargs["scene_name"], 1)
-
-    if kwargs["file_name"]:
-        file_name = Path(kwargs["file_name"])
-
-        if file_name.suffix != ".py":
-            file_name = file_name.with_suffix(file_name.suffix + ".py")
-
-        if file_name.is_file():
-            # file exists so we are going to append new scene to that file
-            with file_name.open("a") as f:
-                f.write("\n\n\n" + scene)
-        else:
-            # file does not exist so we create a new file, append the scene and prepend the import statement
-            file_name.write_text("\n\n\n" + scene)
-
-            add_import_statement(file_name)
-    else:
-        # file name is not provided so we assume it is main.py
-        # if main.py does not exist we do not continue
-        with Path("main.py").open("a") as f:
-            f.write("\n\n\n" + scene)
+    pass
 
 
 @cloup.group(

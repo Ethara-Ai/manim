@@ -431,14 +431,10 @@ class Arc(TipableVMobject):
             return np.array(ORIGIN)
 
     def move_arc_center_to(self, point: Point3DLike) -> Self:
-        self.shift(point - self.get_arc_center())
-        return self
+        pass
 
     def stop_angle(self) -> float:
-        return cast(
-            float,
-            angle_of_vector(self.points[-1] - self.get_arc_center()) % TAU,
-        )
+        pass
 
 
 class ArcBetweenPoints(Arc):
@@ -736,9 +732,7 @@ class Circle(Arc):
                     self.add(circle, s1, s2)
 
         """
-        proportion = angle / TAU
-        proportion -= np.floor(proportion)
-        return self.point_from_proportion(proportion)
+        pass
 
     @staticmethod
     def from_three_points(
@@ -762,13 +756,7 @@ class Circle(Arc):
                     )
                     self.add(NumberPlane(), circle, dots)
         """
-        center = line_intersection(
-            perpendicular_bisector([np.asarray(p1), np.asarray(p2)]),
-            perpendicular_bisector([np.asarray(p2), np.asarray(p3)]),
-        )
-        # np.linalg.norm returns floating[Any] which is not compatible with float
-        radius = cast(float, np.linalg.norm(p1 - center))
-        return Circle(radius=radius, **kwargs).shift(center)
+        pass
 
 
 class Dot(Circle):

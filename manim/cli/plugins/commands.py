@@ -40,5 +40,4 @@ def plugins(list_available: bool) -> None:
         parameter will be set to ``True``, which will print a list of all
         available plugins.
     """
-    if list_available:
-        list_plugins()
+    pass

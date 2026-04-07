@@ -416,7 +416,7 @@ class Table(VGroup):
                     table.get_horizontal_lines().set_color(RED)
                     self.add(table)
         """
-        return self.horizontal_lines
+        pass
 
     def get_vertical_lines(self) -> VGroup:
         """Return the vertical lines of the table.
@@ -442,7 +442,7 @@ class Table(VGroup):
                     table.get_vertical_lines()[0].set_color(RED)
                     self.add(table)
         """
-        return self.vertical_lines
+        pass
 
     def get_columns(self) -> VGroup:
         """Return columns of the table as a :class:`~.VGroup` of :class:`~.VGroup`.
@@ -525,10 +525,7 @@ class Table(VGroup):
                     ).set_column_colors([RED,BLUE], GREEN)
                     self.add(table)
         """
-        columns = self.get_columns()
-        for color, column in zip(colors, columns, strict=False):
-            column.set_color(color)
-        return self
+        pass
 
     def set_row_colors(self, *colors: Iterable[ParsableManimColor]) -> Table:
         """Set individual colors for each row of the table.
@@ -554,10 +551,7 @@ class Table(VGroup):
                     ).set_row_colors([RED,BLUE], GREEN)
                     self.add(table)
         """
-        rows = self.get_rows()
-        for color, row in zip(colors, rows, strict=False):
-            row.set_color(color)
-        return self
+        pass
 
     def get_entries(
         self,
@@ -650,11 +644,7 @@ class Table(VGroup):
                     table.get_entries_without_labels((2,2)).rotate(PI)
                     self.add(table)
         """
-        if pos is not None:
-            index = self.col_dim * (pos[0] - 1) + pos[1] - 1
-            return self.elements_without_labels[index]
-        else:
-            return self.elements_without_labels
+        pass
 
     def get_row_labels(self) -> VGroup:
         """Return the row labels of the table.
@@ -682,7 +672,7 @@ class Table(VGroup):
                         item.set_color(random_bright_color())
                     self.add(table)
         """
-        return VGroup(*self.row_labels)
+        pass
 
     def get_col_labels(self) -> VGroup:
         """Return the column labels of the table.
@@ -710,7 +700,7 @@ class Table(VGroup):
                         item.set_color(random_bright_color())
                     self.add(table)
         """
-        return VGroup(*self.col_labels)
+        pass
 
     def get_labels(self) -> VGroup:
         """Returns the labels of the table.
@@ -739,13 +729,7 @@ class Table(VGroup):
                         lab[k].set_color(colors[k])
                     self.add(table)
         """
-        label_group = VGroup()
-        if self.top_left_entry is not None:
-            label_group.add(self.top_left_entry)
-        for label in (self.col_labels, self.row_labels):
-            if label is not None:
-                label_group.add(*label)
-        return label_group
+        pass
 
     def add_background_to_entries(self, color: ParsableManimColor = BLACK) -> Table:
         """Adds a black :class:`~.BackgroundRectangle` to each entry of the table."""
@@ -785,30 +769,7 @@ class Table(VGroup):
                     cell = table.get_cell((2,2), color=RED)
                     self.add(table, cell)
         """
-        row = self.get_rows()[pos[0] - 1]
-        col = self.get_columns()[pos[1] - 1]
-        edge_UL = [
-            col.get_left()[0] - self.h_buff / 2,
-            row.get_top()[1] + self.v_buff / 2,
-            0,
-        ]
-        edge_UR = [
-            col.get_right()[0] + self.h_buff / 2,
-            row.get_top()[1] + self.v_buff / 2,
-            0,
-        ]
-        edge_DL = [
-            col.get_left()[0] - self.h_buff / 2,
-            row.get_bottom()[1] - self.v_buff / 2,
-            0,
-        ]
-        edge_DR = [
-            col.get_right()[0] + self.h_buff / 2,
-            row.get_bottom()[1] - self.v_buff / 2,
-            0,
-        ]
-        rec = Polygon(edge_UL, edge_UR, edge_DR, edge_DL, **kwargs)
-        return rec
+        pass
 
     def get_highlighted_cell(
         self,
@@ -845,9 +806,7 @@ class Table(VGroup):
                     table.add_to_back(highlight)
                     self.add(table)
         """
-        cell = self.get_cell(pos)
-        bg_cell = BackgroundRectangle(cell, color=ManimColor(color), **kwargs)
-        return bg_cell
+        pass
 
     def add_highlighted_cell(
         self,
@@ -883,11 +842,7 @@ class Table(VGroup):
                     table.add_highlighted_cell((2,2), color=GREEN)
                     self.add(table)
         """
-        bg_cell = self.get_highlighted_cell(pos, color=ManimColor(color), **kwargs)
-        self.add_to_back(bg_cell)
-        entry = self.get_entries(pos)
-        entry.background_rectangle = bg_cell
-        return self
+        pass
 
     def create(
         self,
@@ -936,32 +891,7 @@ class Table(VGroup):
                     self.play(table.create())
                     self.wait()
         """
-        animations: Sequence[Animation] = [
-            line_animation(
-                VGroup(self.vertical_lines, self.horizontal_lines),
-                **kwargs,
-            ),
-            element_animation(self.elements_without_labels.set_z_index(2), **kwargs),
-        ]
-
-        if self.get_labels():
-            animations += [
-                label_animation(self.get_labels(), **kwargs),
-            ]
-
-        if self.get_entries():
-            for entry in self.elements_without_labels:
-                try:
-                    animations += [
-                        entry_animation(
-                            entry.background_rectangle,
-                            **kwargs,
-                        )
-                    ]
-                except AttributeError:
-                    continue
-
-        return AnimationGroup(*animations, lag_ratio=lag_ratio)
+        pass
 
     def scale(self, scale_factor: float, **kwargs):
         # h_buff and v_buff must be adjusted so that Table.get_cell

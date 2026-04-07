@@ -67,7 +67,7 @@ class MovingCamera(Camera):
         float
             The height of the frame.
         """
-        return self.frame.height
+        pass
 
     @frame_height.setter
     def frame_height(self, frame_height: float) -> None:
@@ -78,7 +78,7 @@ class MovingCamera(Camera):
         frame_height
             The new frame_height.
         """
-        self.frame.stretch_to_fit_height(frame_height)
+        pass
 
     @property
     def frame_width(self) -> float:
@@ -89,7 +89,7 @@ class MovingCamera(Camera):
         float
             The width of the frame.
         """
-        return self.frame.width
+        pass
 
     @frame_width.setter
     def frame_width(self, frame_width: float) -> None:
@@ -100,7 +100,7 @@ class MovingCamera(Camera):
         frame_width
             The new frame_width.
         """
-        self.frame.stretch_to_fit_width(frame_width)
+        pass
 
     @property
     def frame_center(self) -> Point3D:
@@ -111,7 +111,7 @@ class MovingCamera(Camera):
         np.array
             The cartesian coordinates of the center of the frame.
         """
-        return self.frame.get_center()
+        pass
 
     @frame_center.setter
     def frame_center(self, frame_center: Point3DLike | Mobject) -> None:
@@ -124,7 +124,7 @@ class MovingCamera(Camera):
             If is of type mobject, the frame will be moved to
             the center of that mobject.
         """
-        self.frame.move_to(frame_center)
+        pass
 
     def capture_mobjects(self, mobjects: Iterable[Mobject], **kwargs: Any) -> None:
         # self.reset_frame_center()
@@ -136,7 +136,7 @@ class MovingCamera(Camera):
         context used for updating should be regenerated
         at each frame.  So no caching.
         """
-        return None
+        pass
 
     def cache_cairo_context(self, pixel_array: PixelArray, ctx: Context) -> None:
         """Since the frame can be moving around, the cairo
@@ -220,73 +220,9 @@ class MovingCamera(Camera):
             or ScreenRectangle with position and size updated to zoomed position.
 
         """
-        (
-            scene_critical_x_left,
-            scene_critical_x_right,
-            scene_critical_y_up,
-            scene_critical_y_down,
-        ) = self._get_bounding_box(mobjects, only_mobjects_in_frame)
-
-        # calculate center x and y
-        x = (scene_critical_x_left + scene_critical_x_right) / 2
-        y = (scene_critical_y_up + scene_critical_y_down) / 2
-
-        # calculate proposed width and height of zoomed scene
-        new_width = abs(scene_critical_x_left - scene_critical_x_right)
-        new_height = abs(scene_critical_y_up - scene_critical_y_down)
-
-        m_target = self.frame.animate if animate else self.frame
-        # zoom to fit all mobjects along the side that has the largest size
-        if new_width / self.frame.width > new_height / self.frame.height:
-            return m_target.set_x(x).set_y(y).set(width=new_width + margin)
-        else:
-            return m_target.set_x(x).set_y(y).set(height=new_height + margin)
+        pass
 
     def _get_bounding_box(
         self, mobjects: Iterable[Mobject], only_mobjects_in_frame: bool
     ) -> tuple[float, float, float, float]:
-        bounding_box_located = False
-        scene_critical_x_left: float = 0
-        scene_critical_x_right: float = 1
-        scene_critical_y_up: float = 1
-        scene_critical_y_down: float = 0
-
-        for m in mobjects:
-            if (m == self.frame) or (
-                only_mobjects_in_frame and not self.is_in_frame(m)
-            ):
-                # detected camera frame, should not be used to calculate final position of camera
-                continue
-
-            # initialize scene critical points with first mobjects critical points
-            if not bounding_box_located:
-                scene_critical_x_left = m.get_critical_point(LEFT)[0]
-                scene_critical_x_right = m.get_critical_point(RIGHT)[0]
-                scene_critical_y_up = m.get_critical_point(UP)[1]
-                scene_critical_y_down = m.get_critical_point(DOWN)[1]
-                bounding_box_located = True
-
-            else:
-                if m.get_critical_point(LEFT)[0] < scene_critical_x_left:
-                    scene_critical_x_left = m.get_critical_point(LEFT)[0]
-
-                if m.get_critical_point(RIGHT)[0] > scene_critical_x_right:
-                    scene_critical_x_right = m.get_critical_point(RIGHT)[0]
-
-                if m.get_critical_point(UP)[1] > scene_critical_y_up:
-                    scene_critical_y_up = m.get_critical_point(UP)[1]
-
-                if m.get_critical_point(DOWN)[1] < scene_critical_y_down:
-                    scene_critical_y_down = m.get_critical_point(DOWN)[1]
-
-        if not bounding_box_located:
-            raise Exception(
-                "Could not determine bounding box of the mobjects given to 'auto_zoom'."
-            )
-
-        return (
-            scene_critical_x_left,
-            scene_critical_x_right,
-            scene_critical_y_up,
-            scene_critical_y_down,
-        )
+        pass

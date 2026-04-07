@@ -287,33 +287,13 @@ def _partite_layout(
     partitions: Sequence[Sequence[Hashable]] | None = None,
     **kwargs: Any,
 ) -> dict[Hashable, Point3D]:
-    if partitions is None or len(partitions) == 0:
-        raise ValueError(
-            "The partite layout requires partitions parameter to contain the partition of the vertices",
-        )
-    partition_count = len(partitions)
-    for i in range(partition_count):
-        for v in partitions[i]:
-            if nx_graph.nodes[v] is None:
-                raise ValueError(
-                    "The partition must contain arrays of vertices in the graph",
-                )
-            nx_graph.nodes[v]["subset"] = i
-    # Add missing vertices to their own side
-    for v in nx_graph.nodes:
-        if "subset" not in nx_graph.nodes[v]:
-            nx_graph.nodes[v]["subset"] = partition_count
-
-    return nx.layout.multipartite_layout(nx_graph, scale=scale, **kwargs)
+    pass
 
 
 def _random_layout(nx_graph: NxGraph, scale: float = 2, **kwargs: Any):
     # the random layout places coordinates in [0, 1)
     # we need to rescale manually afterwards...
-    auto_layout = nx.layout.random_layout(nx_graph, **kwargs)
-    for k, v in auto_layout.items():
-        auto_layout[k] = 2 * scale * (v - np.array([0.5, 0.5]))
-    return {k: np.append(v, [0]) for k, v in auto_layout.items()}
+    pass
 
 
 def _tree_layout(
@@ -323,95 +303,7 @@ def _tree_layout(
     vertex_spacing: tuple | None = None,
     orientation: str = "down",
 ):
-    if root_vertex is None:
-        raise ValueError("The tree layout requires the root_vertex parameter")
-    if not nx.is_tree(T):
-        raise ValueError("The tree layout must be used with trees")
-
-    children = {root_vertex: list(T.neighbors(root_vertex))}
-    # The following code is SageMath's tree layout implementation, taken from
-    # https://github.com/sagemath/sage/blob/cc60cfebc4576fed8b01f0fc487271bdee3cefed/src/sage/graphs/graph_plot.py#L1447
-
-    # Always make a copy of the children because they get eaten
-    stack = [list(children[root_vertex]).copy()]
-    stick = [root_vertex]
-    parent = dict.fromkeys(children[root_vertex], root_vertex)
-    pos = {}
-    obstruction = [0.0] * len(T)
-    o = -1 if orientation == "down" else 1
-
-    def slide(v, dx):
-        """
-        Shift the vertex v and its descendants to the right by dx.
-        Precondition: v and its descendents have already had their
-        positions computed.
-        """
-        level = [v]
-        while level:
-            nextlevel = []
-            for u in level:
-                x, y = pos[u]
-                x += dx
-                obstruction[y] = max(x + 1, obstruction[y])
-                pos[u] = x, y
-                nextlevel += children[u]
-            level = nextlevel
-
-    while stack:
-        C = stack[-1]
-        if not C:
-            p = stick.pop()
-            stack.pop()
-            cp = children[p]
-            y = o * len(stack)
-            if not cp:
-                x = obstruction[y]
-                pos[p] = x, y
-            else:
-                x = sum(pos[c][0] for c in cp) / float(len(cp))
-                pos[p] = x, y
-                ox = obstruction[y]
-                if x < ox:
-                    slide(p, ox - x)
-                    x = ox
-            obstruction[y] = x + 1
-            continue
-
-        t = C.pop()
-        pt = parent[t]
-
-        ct = [u for u in list(T.neighbors(t)) if u != pt]
-        for c in ct:
-            parent[c] = t
-        children[t] = copy(ct)
-
-        stack.append(ct)
-        stick.append(t)
-
-    # the resulting layout is then rescaled again to fit on Manim's canvas
-
-    x_min = min(pos.values(), key=lambda t: t[0])[0]
-    x_max = max(pos.values(), key=lambda t: t[0])[0]
-    y_min = min(pos.values(), key=lambda t: t[1])[1]
-    y_max = max(pos.values(), key=lambda t: t[1])[1]
-    center = np.array([x_min + x_max, y_min + y_max, 0]) / 2
-    height = y_max - y_min
-    width = x_max - x_min
-    if vertex_spacing is None:
-        if isinstance(scale, (float, int)) and (width > 0 or height > 0):
-            sf = 2 * scale / max(width, height)
-        elif isinstance(scale, tuple):
-            sw = 2 * scale[0] / width if scale[0] is not None and width > 0 else 1
-
-            sh = 2 * scale[1] / height if scale[1] is not None and height > 0 else 1
-
-            sf = np.array([sw, sh, 0])
-        else:
-            sf = 1
-    else:
-        sx, sy = vertex_spacing
-        sf = np.array([sx, sy, 0])
-    return {v: (np.array([x, y, 0]) - center) * sf for v, (x, y) in pos.items()}
+    pass
 
 
 LayoutName = Literal[
@@ -682,40 +574,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
         vertex_config: dict | None = None,
         vertex_mobject: dict | None = None,
     ) -> tuple[Hashable, Point3D, dict, Mobject]:
-        np_position: Point3D = (
-            self.get_center() if position is None else np.asarray(position)
-        )
-
-        if vertex_config is None:
-            vertex_config = {}
-
-        if vertex in self.vertices:
-            raise ValueError(
-                f"Vertex identifier '{vertex}' is already used for a vertex in this graph.",
-            )
-
-        if label is True:
-            label = MathTex(vertex, color=label_fill_color)
-        elif vertex in self._labels:
-            label = self._labels[vertex]
-        elif not isinstance(label, (Mobject, OpenGLMobject)):
-            label = None
-
-        base_vertex_config = copy(self.default_vertex_config)
-        base_vertex_config.update(vertex_config)
-        vertex_config = base_vertex_config
-
-        if label is not None:
-            vertex_config["label"] = label
-            if vertex_type is Dot:
-                vertex_type = LabeledDot
-
-        if vertex_mobject is None:
-            vertex_mobject = vertex_type(**vertex_config)
-
-        vertex_mobject.move_to(np_position)
-
-        return (vertex, np_position, vertex_config, vertex_mobject)
+        pass
 
     def _add_created_vertex(
         self,
@@ -724,24 +583,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
         vertex_config: dict,
         vertex_mobject: Mobject,
     ) -> Mobject:
-        if vertex in self.vertices:
-            raise ValueError(
-                f"Vertex identifier '{vertex}' is already used for a vertex in this graph.",
-            )
-
-        self._graph.add_node(vertex)
-        self._layout[vertex] = position
-
-        if "label" in vertex_config:
-            self._labels[vertex] = vertex_config["label"]
-
-        self._vertex_config[vertex] = vertex_config
-
-        self.vertices[vertex] = vertex_mobject
-        self.vertices[vertex].move_to(position)
-        self.add(self.vertices[vertex])
-
-        return self.vertices[vertex]
+        pass
 
     def _add_vertex(
         self,
@@ -780,17 +622,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             The mobject to be used as the vertex. Overrides all other
             vertex customization options.
         """
-        return self._add_created_vertex(
-            *self._create_vertex(
-                vertex=vertex,
-                position=position,
-                label=label,
-                label_fill_color=label_fill_color,
-                vertex_type=vertex_type,
-                vertex_config=vertex_config,
-                vertex_mobject=vertex_mobject,
-            )
-        )
+        pass
 
     def _create_vertices(
         self: Graph,
@@ -802,49 +634,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
         vertex_config: dict | None = None,
         vertex_mobjects: dict | None = None,
     ) -> Iterable[tuple[Hashable, Point3D, dict, Mobject]]:
-        if positions is None:
-            positions = {}
-        if vertex_mobjects is None:
-            vertex_mobjects = {}
-
-        graph_center = self.get_center()
-        base_positions = dict.fromkeys(vertices, graph_center)
-        base_positions.update(positions)
-        positions = base_positions
-
-        if isinstance(labels, bool):
-            labels = dict.fromkeys(vertices, labels)
-        else:
-            assert isinstance(labels, dict)
-            base_labels = dict.fromkeys(vertices, False)
-            base_labels.update(labels)
-            labels = base_labels
-
-        if vertex_config is None:
-            vertex_config = copy(self.default_vertex_config)
-
-        assert isinstance(vertex_config, dict)
-        base_vertex_config = copy(self.default_vertex_config)
-        base_vertex_config.update(
-            {key: val for key, val in vertex_config.items() if key not in vertices},
-        )
-        vertex_config = {
-            v: (vertex_config[v] if v in vertex_config else copy(base_vertex_config))
-            for v in vertices
-        }
-
-        return [
-            self._create_vertex(
-                v,
-                position=positions[v],
-                label=labels[v],
-                label_fill_color=label_fill_color,
-                vertex_type=vertex_type,
-                vertex_config=vertex_config[v],
-                vertex_mobject=vertex_mobjects.get(v),
-            )
-            for v in vertices
-        ]
+        pass
 
     def add_vertices(
         self: Graph,
@@ -884,38 +674,11 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             values are mobjects that should be used as vertices. Overrides
             all other vertex customization options.
         """
-        return [
-            self._add_created_vertex(*v)
-            for v in self._create_vertices(
-                *vertices,
-                positions=positions,
-                labels=labels,
-                label_fill_color=label_fill_color,
-                vertex_type=vertex_type,
-                vertex_config=vertex_config,
-                vertex_mobjects=vertex_mobjects,
-            )
-        ]
+        pass
 
     @override_animate(add_vertices)
     def _add_vertices_animation(self, *args, anim_args=None, **kwargs):
-        if anim_args is None:
-            anim_args = {}
-
-        animation = anim_args.pop("animation", Create)
-
-        vertex_mobjects = self._create_vertices(*args, **kwargs)
-
-        def on_finish(scene: Scene):
-            for v in vertex_mobjects:
-                scene.remove(v[-1])
-                self._add_created_vertex(*v)
-
-        return AnimationGroup(
-            *(animation(v[-1], **anim_args) for v in vertex_mobjects),
-            group=self,
-            _on_finish=on_finish,
-        )
+        pass
 
     def _remove_vertex(self, vertex):
         """Remove a vertex (as well as all incident edges) from the graph.
@@ -933,25 +696,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             A mobject containing all removed objects.
 
         """
-        if vertex not in self.vertices:
-            raise ValueError(
-                f"The graph does not contain a vertex with identifier '{vertex}'",
-            )
-
-        self._graph.remove_node(vertex)
-        self._layout.pop(vertex)
-        if vertex in self._labels:
-            self._labels.pop(vertex)
-        self._vertex_config.pop(vertex)
-
-        edge_tuples = [e for e in self.edges if vertex in e]
-        for e in edge_tuples:
-            self._edge_config.pop(e)
-        to_remove = [self.edges.pop(e) for e in edge_tuples]
-        to_remove.append(self.vertices.pop(vertex))
-
-        self.remove(*to_remove)
-        return self.get_group_class()(*to_remove)
+        pass
 
     def remove_vertices(self, *vertices):
         """Remove several vertices from the graph.
@@ -973,22 +718,11 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             Undirected graph on 1 vertices and 0 edges
 
         """
-        mobjects = []
-        for v in vertices:
-            mobjects.extend(self._remove_vertex(v).submobjects)
-        return self.get_group_class()(*mobjects)
+        pass
 
     @override_animate(remove_vertices)
     def _remove_vertices_animation(self, *vertices, anim_args=None):
-        if anim_args is None:
-            anim_args = {}
-
-        animation = anim_args.pop("animation", Uncreate)
-
-        mobjects = self.remove_vertices(*vertices)
-        return AnimationGroup(
-            *(animation(mobj, **anim_args) for mobj in mobjects), group=self
-        )
+        pass
 
     def _add_edge(
         self,
@@ -1017,29 +751,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             A group containing all newly added vertices and edges.
 
         """
-        if edge_config is None:
-            edge_config = self.default_edge_config.copy()
-        added_mobjects = [self._add_vertex(v) for v in edge if v not in self.vertices]
-        u, v = edge
-
-        self._graph.add_edge(u, v)
-
-        base_edge_config = self.default_edge_config.copy()
-        base_edge_config.update(edge_config)
-        edge_config = base_edge_config
-        self._edge_config[(u, v)] = edge_config
-
-        edge_mobject = edge_type(
-            start=self[u].get_center(),
-            end=self[v].get_center(),
-            z_index=-1,
-            **edge_config,
-        )
-        self.edges[(u, v)] = edge_mobject
-
-        self.add(edge_mobject)
-        added_mobjects.append(edge_mobject)
-        return self.get_group_class()(*added_mobjects)
+        pass
 
     def add_edges(
         self,
@@ -1075,43 +787,11 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             A group containing all newly added vertices and edges.
 
         """
-        if edge_config is None:
-            edge_config = {}
-        non_edge_settings = {k: v for (k, v) in edge_config.items() if k not in edges}
-        base_edge_config = self.default_edge_config.copy()
-        base_edge_config.update(non_edge_settings)
-        base_edge_config = {e: base_edge_config.copy() for e in edges}
-        for e in edges:
-            base_edge_config[e].update(edge_config.get(e, {}))
-        edge_config = base_edge_config
-
-        edge_vertices = set(it.chain(*edges))
-        new_vertices = [v for v in edge_vertices if v not in self.vertices]
-        added_vertices = self.add_vertices(*new_vertices, **kwargs)
-
-        added_mobjects = sum(
-            (
-                self._add_edge(
-                    edge,
-                    edge_type=edge_type,
-                    edge_config=edge_config[edge],
-                ).submobjects
-                for edge in edges
-            ),
-            added_vertices,
-        )
-        return self.get_group_class()(*added_mobjects)
+        pass
 
     @override_animate(add_edges)
     def _add_edges_animation(self, *args, anim_args=None, **kwargs):
-        if anim_args is None:
-            anim_args = {}
-        animation = anim_args.pop("animation", Create)
-
-        mobjects = self.add_edges(*args, **kwargs)
-        return AnimationGroup(
-            *(animation(mobj, **anim_args) for mobj in mobjects), group=self
-        )
+        pass
 
     def _remove_edge(self, edge: tuple[Hashable]):
         """Remove an edge from the graph.
@@ -1129,16 +809,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             The removed edge.
 
         """
-        if edge not in self.edges:
-            raise ValueError(f"The graph does not contain a edge '{edge}'")
-
-        edge_mobject = self.edges.pop(edge)
-
-        self._graph.remove_edge(*edge)
-        self._edge_config.pop(edge, None)
-
-        self.remove(edge_mobject)
-        return edge_mobject
+        pass
 
     def remove_edges(self, *edges: tuple[Hashable]):
         """Remove several edges from the graph.
@@ -1154,18 +825,11 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
             A group containing all removed edges.
 
         """
-        edge_mobjects = [self._remove_edge(edge) for edge in edges]
-        return self.get_group_class()(*edge_mobjects)
+        pass
 
     @override_animate(remove_edges)
     def _remove_edges_animation(self, *edges, anim_args=None):
-        if anim_args is None:
-            anim_args = {}
-
-        animation = anim_args.pop("animation", Uncreate)
-
-        mobjects = self.remove_edges(*edges)
-        return AnimationGroup(*(animation(mobj, **anim_args) for mobj in mobjects))
+        pass
 
     @classmethod
     def from_networkx(
@@ -1201,7 +865,7 @@ class GenericGraph(VMobject, metaclass=ConvertToOpenGL):
                     self.play(Uncreate(G))
 
         """
-        return cls(list(nxgraph.nodes), list(nxgraph.edges), **kwargs)
+        pass
 
     def change_layout(
         self,
@@ -1550,14 +1214,7 @@ class Graph(GenericGraph):
         }
 
     def update_edges(self, graph):
-        for (u, v), edge in graph.edges.items():
-            # Undirected graph has a Line edge
-            edge.set_points_by_ends(
-                graph[u].get_center(),
-                graph[v].get_center(),
-                buff=self._edge_config.get("buff", 0),
-                path_arc=self._edge_config.get("path_arc", 0),
-            )
+        pass
 
     def __repr__(self: Graph) -> str:
         return f"Undirected graph on {len(self.vertices)} vertices and {len(self.edges)} edges"
@@ -1765,17 +1422,7 @@ class DiGraph(GenericGraph):
         Arrow tips need to be repositioned since otherwise they can be
         deformed.
         """
-        for (u, v), edge in graph.edges.items():
-            tip = edge.pop_tips()[0]
-            # Passing the Mobject instead of the vertex makes the tip
-            # stop on the bounding box of the vertex.
-            edge.set_points_by_ends(
-                graph[u],
-                graph[v],
-                buff=self._edge_config.get("buff", 0),
-                path_arc=self._edge_config.get("path_arc", 0),
-            )
-            edge.add_tip(tip)
+        pass
 
     def __repr__(self: DiGraph) -> str:
         return f"Directed graph on {len(self.vertices)} vertices and {len(self.edges)} edges"

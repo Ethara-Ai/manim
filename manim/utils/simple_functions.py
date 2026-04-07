@@ -52,28 +52,7 @@ def binary_search(
         >>> binary_search(lambda x: x**2 + 3*x + 1, 71, 0, 5) is None
         True
     """
-    lh = lower_bound
-    rh = upper_bound
-    mh: float = np.mean(np.array([lh, rh]))
-    while abs(rh - lh) > tolerance:
-        mh = np.mean(np.array([lh, rh]))
-        lx, mx, rx = (function(h) for h in (lh, mh, rh))
-        if lx == target:
-            return lh
-        if rx == target:
-            return rh
-
-        if lx <= target <= rx:
-            if mx > target:
-                rh = mh
-            else:
-                lh = mh
-        elif lx > target > rx:
-            lh, rh = rh, lh
-        else:
-            return None
-
-    return mh
+    pass
 
 
 @lru_cache(maxsize=10)
@@ -88,8 +67,7 @@ def choose(n: int, k: int) -> int:
     - https://en.wikipedia.org/wiki/Combination
     - https://docs.python.org/3/library/math.html#math.comb
     """
-    value: int = math.comb(n, k)
-    return value
+    pass
 
 
 class Comparable(Protocol):

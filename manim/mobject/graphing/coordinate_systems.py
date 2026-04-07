@@ -192,7 +192,7 @@ class CoordinateSystem:
                     self.add(polarplane_pi)
                     self.add(polartopoint_vector)
         """
-        return self.coords_to_point(radius * np.cos(azimuth), radius * np.sin(azimuth))
+        pass
 
     def point_to_polar(self, point: Point2DLike) -> Point2D:
         r"""Gets polar coordinates from a point.
@@ -207,8 +207,7 @@ class CoordinateSystem:
         Point2D
             The coordinate radius (:math:`r`) and the coordinate azimuth (:math:`\theta`).
         """
-        x, y = self.point_to_coords(point)
-        return np.sqrt(x**2 + y**2), np.arctan2(y, x)
+        pass
 
     def c2p(
         self, *coords: float | Sequence[float] | Sequence[Sequence[float]] | np.ndarray
@@ -218,15 +217,15 @@ class CoordinateSystem:
 
     def p2c(self, point: Point3DLike) -> list[ManimFloat]:
         """Abbreviation for :meth:`point_to_coords`"""
-        return self.point_to_coords(point)
+        pass
 
     def pr2pt(self, radius: float, azimuth: float) -> np.ndarray:
         """Abbreviation for :meth:`polar_to_point`"""
-        return self.polar_to_point(radius, azimuth)
+        pass
 
     def pt2pr(self, point: np.ndarray) -> Point2D:
         """Abbreviation for :meth:`point_to_polar`"""
-        return self.point_to_polar(point)
+        pass
 
     def get_axes(self) -> VGroup:
         raise NotImplementedError()
@@ -252,13 +251,13 @@ class CoordinateSystem:
         return self.get_axis(1)
 
     def get_z_axis(self) -> NumberLine:
-        return self.get_axis(2)
+        pass
 
     def get_x_unit_size(self) -> float:
-        return self.get_x_axis().get_unit_size()
+        pass
 
     def get_y_unit_size(self) -> float:
-        return self.get_y_axis().get_unit_size()
+        pass
 
     def get_x_axis_label(
         self,
@@ -299,9 +298,7 @@ class CoordinateSystem:
                     )
                     self.add(ax, x_label)
         """
-        return self._get_axis_label(
-            label, self.get_x_axis(), edge, direction, buff=buff, **kwargs
-        )
+        pass
 
     def get_y_axis_label(
         self,
@@ -345,9 +342,7 @@ class CoordinateSystem:
                     )
                     self.add(ax, y_label)
         """
-        return self._get_axis_label(
-            label, self.get_y_axis(), edge, direction, buff=buff, **kwargs
-        )
+        pass
 
     def _get_axis_label(
         self,
@@ -377,12 +372,7 @@ class CoordinateSystem:
         :class:`~.Mobject`
             The positioned label along the given axis.
         """
-        label_mobject: Mobject = self.x_axis._create_label_tex(label)
-        label_mobject.next_to(
-            axis.get_edge_center(edge), direction=direction, buff=buff
-        )
-        label_mobject.shift_onto_screen(buff=MED_SMALL_BUFF)
-        return label_mobject
+        pass
 
     def get_axis_labels(self) -> VGroup:
         raise NotImplementedError()
@@ -518,17 +508,7 @@ class CoordinateSystem:
             :meth:`~.CoordinateSystem.get_vertical_line`
             :meth:`~.CoordinateSystem.get_horizontal_line`
         """
-        line_config = line_config if line_config is not None else {}
-
-        if color is None:
-            color = VMobject().color
-
-        line_config["color"] = ManimColor.parse(color)
-        line_config["stroke_width"] = stroke_width
-
-        axis = self.get_axis(index)
-        line = line_func(axis.get_projection(point), point, **line_config)
-        return line
+        pass
 
     def get_vertical_line(self, point: Point3DLike, **kwargs: Any) -> Line:
         """A vertical line from the x-axis to a given point in the scene.
@@ -562,7 +542,7 @@ class CoordinateSystem:
 
 
         """
-        return self.get_line_from_axis_to_point(0, point, **kwargs)
+        pass
 
     def get_horizontal_line(self, point: Point3DLike, **kwargs: Any) -> Line:
         """A horizontal line from the y-axis to a given point in the scene.
@@ -594,7 +574,7 @@ class CoordinateSystem:
 
                     self.add(ax, line, dot)
         """
-        return self.get_line_from_axis_to_point(1, point, **kwargs)
+        pass
 
     def get_lines_to_point(self, point: Point3DLike, **kwargs: Any) -> VGroup:
         """Generate both horizontal and vertical lines from the axis to a point.
@@ -630,10 +610,7 @@ class CoordinateSystem:
                     lines_2 = ax.get_lines_to_point(circ.get_corner(DL), color=BLUE_B)
                     self.add(ax, lines_1, lines_2, circ)
         """
-        return VGroup(
-            self.get_horizontal_line(point, **kwargs),
-            self.get_vertical_line(point, **kwargs),
-        )
+        pass
 
     # graphing
 
@@ -724,76 +701,7 @@ class CoordinateSystem:
 
                     self.add(axes, curves)
         """
-        t_range = np.array(self.x_range, dtype=float)
-        if x_range is not None:
-            t_range[: len(x_range)] = x_range
-
-        if x_range is None or len(x_range) < 3:
-            # if t_range has a defined step size, increase the number of sample points per tick
-            t_range[2] /= self.num_sampled_graph_points_per_tick
-        # For axes, the third coordinate of x_range indicates
-        # tick frequency.  But for functions, it indicates a
-        # sample frequency
-
-        graph = ParametricFunction(
-            lambda t: self.coords_to_point(t, function(t)),
-            t_range=t_range,
-            scaling=self.x_axis.scaling,
-            use_vectorized=use_vectorized,
-            **kwargs,
-        )
-
-        graph.underlying_function = function
-
-        if colorscale:
-            if type(colorscale[0]) in (list, tuple):
-                new_colors, pivots = [
-                    [i for i, j in colorscale],
-                    [j for i, j in colorscale],
-                ]
-            else:
-                new_colors = colorscale
-
-                ranges = [self.x_range, self.y_range]
-                pivot_min = ranges[colorscale_axis][0]
-                pivot_max = ranges[colorscale_axis][1]
-                pivot_frequency = (pivot_max - pivot_min) / (len(new_colors) - 1)
-                pivots = np.arange(
-                    start=pivot_min,
-                    stop=pivot_max + pivot_frequency,
-                    step=pivot_frequency,
-                )
-
-            resolution = 0.01 if len(x_range) == 2 else x_range[2]
-            sample_points = np.arange(x_range[0], x_range[1] + resolution, resolution)
-            color_list = []
-            for samp_x in sample_points:
-                axis_value = (samp_x, function(samp_x))[colorscale_axis]
-                if axis_value <= pivots[0]:
-                    color_list.append(new_colors[0])
-                elif axis_value >= pivots[-1]:
-                    color_list.append(new_colors[-1])
-                else:
-                    for i, pivot in enumerate(pivots):
-                        if pivot > axis_value:
-                            color_index = (axis_value - pivots[i - 1]) / (
-                                pivots[i] - pivots[i - 1]
-                            )
-                            color_index = min(color_index, 1)
-                            mob_color = interpolate_color(
-                                new_colors[i - 1],
-                                new_colors[i],
-                                color_index,
-                            )
-                            color_list.append(mob_color)
-                            break
-            if config.renderer == RendererType.OPENGL:
-                graph.set_color(color_list)
-            else:
-                graph.set_stroke(color_list)
-                graph.set_sheen_direction(RIGHT)
-
-        return graph
+        pass
 
     def plot_implicit_curve(
         self,
@@ -828,22 +736,7 @@ class CoordinateSystem:
                     )
                     self.add(ax, a)
         """
-        x_scale = self.get_x_axis().scaling
-        y_scale = self.get_y_axis().scaling
-        graph = ImplicitFunction(
-            func=(lambda x, y: func(x_scale.function(x), y_scale.function(y))),
-            x_range=self.x_range[:2],
-            y_range=self.y_range[:2],
-            min_depth=min_depth,
-            max_quads=max_quads,
-            **kwargs,
-        )
-        (
-            graph.stretch(self.get_x_unit_size(), 0, about_point=ORIGIN)
-            .stretch(self.get_y_unit_size(), 1, about_point=ORIGIN)
-            .shift(self.get_origin())
-        )
-        return graph
+        pass
 
     def plot_parametric_curve(
         self,
@@ -884,14 +777,7 @@ class CoordinateSystem:
                     )
                     self.add(ax, cardioid)
         """
-        dim = self.dimension
-        graph = ParametricFunction(
-            lambda t: self.coords_to_point(*function(t)[:dim]),
-            use_vectorized=use_vectorized,
-            **kwargs,
-        )
-        graph.underlying_function = function
-        return graph
+        pass
 
     def plot_polar_graph(
         self,
@@ -923,14 +809,7 @@ class CoordinateSystem:
                     graph = plane.plot_polar_graph(r, [0, 2 * PI], color=ORANGE)
                     self.add(plane, graph)
         """
-        theta_range = theta_range if theta_range is not None else [0, 2 * PI]
-        graph = ParametricFunction(
-            function=lambda th: self.pr2pt(r_func(th), th),
-            t_range=theta_range,
-            **kwargs,
-        )
-        graph.underlying_function = r_func
-        return graph
+        pass
 
     def plot_surface(
         self,
@@ -994,31 +873,7 @@ class CoordinateSystem:
                         )
                     self.add(axes, trig_plane)
         """
-        if config.renderer == RendererType.CAIRO:
-            surface = Surface(
-                lambda u, v: self.c2p(u, v, function(u, v)),
-                u_range=u_range,
-                v_range=v_range,
-                **kwargs,
-            )
-            if colorscale:
-                surface.set_fill_by_value(
-                    axes=self.copy(),
-                    colorscale=colorscale,
-                    axis=colorscale_axis,
-                )
-        elif config.renderer == RendererType.OPENGL:
-            surface = OpenGLSurface(
-                lambda u, v: self.c2p(u, v, function(u, v)),
-                u_range=u_range,
-                v_range=v_range,
-                axes=self.copy(),
-                colorscale=colorscale,
-                colorscale_axis=colorscale_axis,
-                **kwargs,
-            )
-
-        return surface
+        pass
 
     def input_to_graph_point(
         self,
@@ -1060,23 +915,7 @@ class CoordinateSystem:
 
                     self.add(ax, curve, sq)
         """
-        if hasattr(graph, "underlying_function"):
-            return graph.function(x)
-        else:
-            alpha = binary_search(
-                function=lambda a: self.point_to_coords(graph.point_from_proportion(a))[
-                    0
-                ],
-                target=x,
-                lower_bound=0,
-                upper_bound=1,
-            )
-            if alpha is not None:
-                return graph.point_from_proportion(alpha)
-            else:
-                raise ValueError(
-                    f"x={x} not located in the range of the graph ([{self.p2c(graph.get_start())[0]}, {self.p2c(graph.get_end())[0]}])",
-                )
+        pass
 
     def input_to_graph_coords(
         self, x: float, graph: ParametricFunction
@@ -1094,15 +933,15 @@ class CoordinateSystem:
             >>> ax.input_to_graph_coords(x=3, graph=parabola)
             (3, 9)
         """
-        return x, graph.underlying_function(x)
+        pass
 
     def i2gc(self, x: float, graph: ParametricFunction) -> tuple[float, float]:
         """Alias for :meth:`input_to_graph_coords`."""
-        return self.input_to_graph_coords(x, graph)
+        pass
 
     def i2gp(self, x: float, graph: ParametricFunction) -> np.ndarray:
         """Alias for :meth:`input_to_graph_point`."""
-        return self.input_to_graph_point(x, graph)
+        pass
 
     def get_graph_label(
         self,
@@ -1160,29 +999,7 @@ class CoordinateSystem:
 
                     self.add(ax, sin, label)
         """
-        if dot_config is None:
-            dot_config = {}
-        if color is None:
-            color = graph.get_color()
-        label_object: Mobject = self.x_axis._create_label_tex(label).set_color(color)
-
-        if x_val is None:
-            # Search from right to left
-            for x in np.linspace(self.x_range[1], self.x_range[0], 100):
-                point = self.input_to_graph_point(x, graph)
-                if point[1] < config["frame_y_radius"]:
-                    break
-        else:
-            point = self.input_to_graph_point(x_val, graph)
-
-        label_object.next_to(point, direction, buff=buff)
-        label_object.shift_onto_screen()
-
-        if dot:
-            dot = Dot(point=point, **dot_config)
-            label_object.add(dot)
-            label_object.dot = dot
-        return label_object
+        pass
 
     # calculus
 
@@ -1279,75 +1096,7 @@ class CoordinateSystem:
                         ax, bounding_line, quadratic, rects_right, rects_left, bounded_rects
                     )
         """
-        # setting up x_range, overwrite user's third input
-        if x_range is None:
-            if bounded_graph is None:
-                x_range = [graph.t_min, graph.t_max]
-            else:
-                x_min = max(graph.t_min, bounded_graph.t_min)
-                x_max = min(graph.t_max, bounded_graph.t_max)
-                x_range = [x_min, x_max]
-
-        x_range = [*x_range[:2], dx]
-
-        rectangles = VGroup()
-        x_range_array = np.arange(*x_range)
-
-        if isinstance(color, (list, tuple)):
-            color = [ManimColor(c) for c in color]
-        else:
-            color = [ManimColor(color)]
-
-        colors = color_gradient(color, len(x_range_array))
-
-        for x, color in zip(x_range_array, colors, strict=True):
-            if input_sample_type == "left":
-                sample_input = x
-            elif input_sample_type == "right":
-                sample_input = x + dx
-            elif input_sample_type == "center":
-                sample_input = x + 0.5 * dx
-            else:
-                raise ValueError("Invalid input sample type")
-            graph_point = self.input_to_graph_point(sample_input, graph)
-
-            if bounded_graph is None:
-                y_point = self._origin_shift(self.y_range)
-            else:
-                y_point = bounded_graph.underlying_function(x)
-
-            points = VGroup(
-                *list(
-                    map(
-                        VectorizedPoint,
-                        [
-                            self.coords_to_point(x, y_point),
-                            self.coords_to_point(x + width_scale_factor * dx, y_point),
-                            graph_point,
-                        ],
-                    ),
-                )
-            )
-
-            rect = Rectangle().replace(points, stretch=True)
-            rectangles.add(rect)
-
-            # checks if the rectangle is under the x-axis
-            if self.p2c(graph_point)[1] < y_point and show_signed_area:
-                color = invert_color(color)
-
-            # blends rectangles smoothly
-            if blend:
-                stroke_color = color
-
-            rect.set_style(
-                fill_color=color,
-                fill_opacity=fill_opacity,
-                stroke_color=stroke_color,
-                stroke_width=stroke_width,
-            )
-
-        return rectangles
+        pass
 
     def get_area(
         self,
@@ -1403,38 +1152,7 @@ class CoordinateSystem:
 
                     self.add(ax, curve, area)
         """
-        if x_range is None:
-            a = graph.t_min
-            b = graph.t_max
-        else:
-            a, b = x_range
-        if bounded_graph is not None:
-            if bounded_graph.t_min > b:
-                raise ValueError(
-                    f"Ranges not matching: {bounded_graph.t_min} < {b}",
-                )
-            if bounded_graph.t_max < a:
-                raise ValueError(
-                    f"Ranges not matching: {bounded_graph.t_max} > {a}",
-                )
-            a = max(a, bounded_graph.t_min)
-            b = min(b, bounded_graph.t_max)
-
-        if bounded_graph is None:
-            points = (
-                [self.c2p(a), graph.function(a)]
-                + [p for p in graph.points if a <= self.p2c(p)[0] <= b]
-                + [graph.function(b), self.c2p(b)]
-            )
-        else:
-            graph_points, bounded_graph_points = (
-                [g.function(a)]
-                + [p for p in g.points if a <= self.p2c(p)[0] <= b]
-                + [g.function(b)]
-                for g in (graph, bounded_graph)
-            )
-            points = graph_points + bounded_graph_points[::-1]
-        return Polygon(*points, **kwargs).set_opacity(opacity).set_color(color)
+        pass
 
     def angle_of_tangent(
         self,
@@ -1468,9 +1186,7 @@ class CoordinateSystem:
             ax.angle_of_tangent(x=3, graph=curve)
             # 1.4056476493802699
         """
-        p0 = np.array([*self.input_to_graph_coords(x, graph)])
-        p1 = np.array([*self.input_to_graph_coords(x + dx, graph)])
-        return angle_of_vector(p1 - p0)
+        pass
 
     def slope_of_tangent(
         self, x: float, graph: ParametricFunction, **kwargs: Any
@@ -1499,8 +1215,7 @@ class CoordinateSystem:
             ax.slope_of_tangent(x=-2, graph=curve)
             # -3.5000000259052038
         """
-        val: float = np.tan(self.angle_of_tangent(x, graph, **kwargs))
-        return val
+        pass
 
     def plot_derivative_graph(
         self,
@@ -1543,11 +1258,7 @@ class CoordinateSystem:
 
                     self.add(ax, curves, labels)
         """
-
-        def deriv(x: float) -> float:
-            return self.slope_of_tangent(x, graph)
-
-        return self.plot(deriv, color=color, **kwargs)
+        pass
 
     def plot_antiderivative_graph(
         self,
@@ -1600,14 +1311,7 @@ class CoordinateSystem:
                     graph2 = ax.plot_antiderivative_graph(graph1, color=BLUE)
                     self.add(ax, graph1, graph2)
         """
-
-        def antideriv(x):
-            x_vals = np.linspace(0, x, samples, axis=1 if use_vectorized else 0)
-            f_vec = np.vectorize(graph.underlying_function)
-            y_vals = f_vec(x_vals)
-            return np.trapezoid(y_vals, x_vals) + y_intercept
-
-        return self.plot(antideriv, use_vectorized=use_vectorized, **kwargs)
+        pass
 
     def get_secant_slope_group(
         self,
@@ -1677,60 +1381,7 @@ class CoordinateSystem:
 
                     self.add(ax, graph, slopes)
         """
-        group = VGroup()
-
-        dx = dx or float(self.x_range[1] - self.x_range[0]) / 10
-        dy_line_color = dy_line_color or graph.get_color()
-
-        p1 = self.input_to_graph_point(x, graph)
-        p2 = self.input_to_graph_point(x + dx, graph)
-        interim_point = p2[0] * RIGHT + p1[1] * UP
-
-        group.dx_line = Line(p1, interim_point, color=dx_line_color)
-        group.df_line = Line(interim_point, p2, color=dy_line_color)
-        group.add(group.dx_line, group.df_line)
-
-        labels = VGroup()
-        if dx_label is not None:
-            group.dx_label = self.x_axis._create_label_tex(dx_label)
-            labels.add(group.dx_label)
-            group.add(group.dx_label)
-        if dy_label is not None:
-            group.df_label = self.x_axis._create_label_tex(dy_label)
-            labels.add(group.df_label)
-            group.add(group.df_label)
-
-        if len(labels) > 0:
-            max_width = 0.8 * group.dx_line.width
-            max_height = 0.8 * group.df_line.height
-            if labels.width > max_width:
-                labels.width = max_width
-            if labels.height > max_height:
-                labels.height = max_height
-
-        if dx_label is not None:
-            group.dx_label.next_to(
-                group.dx_line,
-                np.sign(dx) * DOWN,
-                buff=group.dx_label.height / 2,
-            )
-            group.dx_label.set_color(group.dx_line.get_color())
-
-        if dy_label is not None:
-            group.df_label.next_to(
-                group.df_line,
-                np.sign(dx) * RIGHT,
-                buff=group.df_label.height / 2,
-            )
-            group.df_label.set_color(group.df_line.get_color())
-
-        if include_secant_line:
-            group.secant_line = Line(p1, p2, color=secant_line_color)
-            group.secant_line.scale(
-                secant_line_length / group.secant_line.get_length(),
-            )
-            group.add(group.secant_line)
-        return group
+        pass
 
     def get_vertical_lines_to_graph(
         self,
@@ -1778,14 +1429,7 @@ class CoordinateSystem:
 
                     self.add(ax, curve, lines)
         """
-        x_range = x_range if x_range is not None else self.x_range
-
-        return VGroup(
-            *(
-                self.get_vertical_line(self.i2gp(x, graph), **kwargs)
-                for x in np.linspace(x_range[0], x_range[1], num_lines)
-            )
-        )
+        pass
 
     def get_T_label(
         self,
@@ -1839,27 +1483,7 @@ class CoordinateSystem:
                     t_label = axes.get_T_label(x_val=4, graph=func, label=Tex("x-value"))
                     self.add(axes, func, t_label)
         """
-        T_label_group = VGroup()
-        triangle = RegularPolygon(n=3, start_angle=np.pi / 2, stroke_width=0).set_fill(
-            color=triangle_color,
-            opacity=1,
-        )
-        triangle.height = triangle_size
-        triangle.move_to(self.coords_to_point(x_val, 0), UP)
-        if label is not None:
-            t_label = self.x_axis._create_label_tex(label, color=label_color)
-            t_label.next_to(triangle, DOWN)
-            T_label_group.add(t_label)
-
-        v_line = self.get_vertical_line(
-            self.i2gp(x_val, graph),
-            color=line_color,
-            line_func=line_func,
-        )
-
-        T_label_group.add(triangle, v_line)
-
-        return T_label_group
+        pass
 
     def __matmul__(self, coord: Point3DLike | Mobject) -> Point3DLike:
         if isinstance(coord, Mobject):
@@ -2294,11 +1918,7 @@ class Axes(VGroup, CoordinateSystem, metaclass=ConvertToOpenGL):
                     )
                     self.add(ax, labels)
         """
-        self.axis_labels = VGroup(
-            self.get_x_axis_label(x_label),
-            self.get_y_axis_label(y_label),
-        )
-        return self.axis_labels
+        pass
 
     def plot_line_graph(
         self,
@@ -2365,31 +1985,7 @@ class Axes(VGroup, CoordinateSystem, metaclass=ConvertToOpenGL):
                     )
                     self.add(plane, line_graph)
         """
-        x_values, y_values = map(np.array, (x_values, y_values))
-        if z_values is None:
-            z_values = np.zeros(x_values.shape)
-
-        line_graph = VDict()
-        graph = VGroup(color=line_color, **kwargs)
-
-        vertices = [
-            self.coords_to_point(x, y, z)
-            for x, y, z in zip(x_values, y_values, z_values, strict=True)
-        ]
-        graph.set_points_as_corners(vertices)
-        line_graph["line_graph"] = graph
-
-        if add_vertex_dots:
-            vertex_dot_style = vertex_dot_style or {}
-            vertex_dots = VGroup(
-                *(
-                    Dot(point=vertex, radius=vertex_dot_radius, **vertex_dot_style)
-                    for vertex in vertices
-                )
-            )
-            line_graph["vertex_dots"] = vertex_dots
-
-        return line_graph
+        pass
 
     @staticmethod
     def _origin_shift(axis_range: Sequence[float]) -> float:
@@ -2580,11 +2176,7 @@ class ThreeDAxes(Axes):
                     self.set_camera_orientation(phi=2*PI/5, theta=PI/5)
                     self.add(ax, lab)
         """
-        positioned_label = self._get_axis_label(
-            label, self.get_y_axis(), edge, direction, buff=buff, **kwargs
-        )
-        positioned_label.rotate(rotation, axis=rotation_axis)
-        return positioned_label
+        pass
 
     def get_z_axis_label(
         self,
@@ -2630,11 +2222,7 @@ class ThreeDAxes(Axes):
                     self.set_camera_orientation(phi=2*PI/5, theta=PI/5)
                     self.add(ax, lab)
         """
-        positioned_label = self._get_axis_label(
-            label, self.get_z_axis(), edge, direction, buff=buff, **kwargs
-        )
-        positioned_label.rotate(rotation, axis=rotation_axis)
-        return positioned_label
+        pass
 
     def get_axis_labels(
         self,
@@ -2683,12 +2271,7 @@ class ThreeDAxes(Axes):
                     )
                     self.add(axes, labels)
         """
-        self.axis_labels = VGroup(
-            self.get_x_axis_label(x_label),
-            self.get_y_axis_label(y_label),
-            self.get_z_axis_label(z_label),
-        )
-        return self.axis_labels
+        pass
 
 
 class NumberPlane(Axes):
@@ -2948,11 +2531,7 @@ class NumberPlane(Axes):
         )
 
     def prepare_for_nonlinear_transform(self, num_inserted_curves: int = 50) -> Self:
-        for mob in self.family_members_with_points():
-            num_curves = mob.get_num_curves()
-            if num_inserted_curves > num_curves:
-                mob.insert_n_curves(num_inserted_curves - num_curves)
-        return self
+        pass
 
 
 class PolarPlane(Axes):
@@ -3205,11 +2784,7 @@ class PolarPlane(Axes):
         )
 
     def prepare_for_nonlinear_transform(self, num_inserted_curves: int = 50) -> Self:
-        for mob in self.family_members_with_points():
-            num_curves = mob.get_num_curves()
-            if num_inserted_curves > num_curves:
-                mob.insert_n_curves(num_inserted_curves - num_curves)
-        return self
+        pass
 
     def get_coordinate_labels(
         self,
@@ -3445,7 +3020,7 @@ class ComplexPlane(NumberPlane):
 
     def p2n(self, point: Point3DLike) -> complex:
         """Abbreviation for :meth:`point_to_number`."""
-        return self.point_to_number(point)
+        pass
 
     def _get_default_coordinate_values(self) -> list[float | complex]:
         """Generate a list containing the numerical values of the plane's labels.

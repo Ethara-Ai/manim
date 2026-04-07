@@ -30,17 +30,11 @@ if TYPE_CHECKING:
 
 
 def assert_is_mobject_method(method: Callable) -> None:
-    assert inspect.ismethod(method)
-    mobject = method.__self__
-    assert isinstance(mobject, (Mobject, OpenGLMobject))
+    pass
 
 
 def always(method: Callable, *args, **kwargs) -> Mobject:
-    assert_is_mobject_method(method)
-    mobject = method.__self__
-    func = method.__func__
-    mobject.add_updater(lambda m: func(m, *args, **kwargs))
-    return mobject
+    pass
 
 
 def f_always(method: Callable[[Mobject], None], *arg_generators, **kwargs) -> Mobject:
@@ -49,16 +43,7 @@ def f_always(method: Callable[[Mobject], None], *arg_generators, **kwargs) -> Mo
     of taking in args, it takes in functions which output
     the relevant arguments.
     """
-    assert_is_mobject_method(method)
-    mobject = method.__self__
-    func = method.__func__
-
-    def updater(mob):
-        args = [arg_generator() for arg_generator in arg_generators]
-        func(mob, *args, **kwargs)
-
-    mobject.add_updater(updater)
-    return mobject
+    pass
 
 
 def always_redraw(func: Callable[[], Mobject]) -> Mobject:
@@ -101,9 +86,7 @@ def always_redraw(func: Callable[[], Mobject]) -> Mobject:
                 self.add(ax, sine, point, tangent)
                 self.play(alpha.animate.set_value(1), rate_func=linear, run_time=2)
     """
-    mob = func()
-    mob.add_updater(lambda _: mob.become(func()))
-    return mob
+    pass
 
 
 def always_shift(
@@ -141,8 +124,7 @@ def always_shift(
                 self.add(sq)
                 self.play(tri.animate.set_fill(opacity=1))
     """
-    mobject.add_updater(lambda m, dt: m.shift(dt * rate * normalize(direction)))
-    return mobject
+    pass
 
 
 def always_rotate(mobject: Mobject, rate: float = 20 * DEGREES, **kwargs) -> Mobject:
@@ -174,8 +156,7 @@ def always_rotate(mobject: Mobject, rate: float = 20 * DEGREES, **kwargs) -> Mob
                 self.add(tri, sq)
                 self.play(sq.animate.to_edge(RIGHT), rate_func=linear, run_time=1)
     """
-    mobject.add_updater(lambda m, dt: m.rotate(dt * rate, **kwargs))
-    return mobject
+    pass
 
 
 def turn_animation_into_updater(
@@ -206,40 +187,8 @@ def turn_animation_into_updater(
                 self.wait(0.5)
                 self.play(banner.expand(), run_time=0.5)
     """
-    mobject = animation.mobject
-    animation.suspend_mobject_updating = False
-    animation.begin()
-    animation.total_time = -delay
-
-    def update(m: Mobject, dt: float):
-        if animation.total_time >= 0:
-            run_time = animation.get_run_time()
-
-            # handle zero/negative runtime safely
-            if run_time <= 0:
-                # instantly snap to final state once, then remove updater
-                animation.interpolate(1)
-                animation.update_mobjects(dt)
-                animation.finish()
-                m.remove_updater(update)
-                return
-
-            time_ratio = animation.total_time / run_time
-            if cycle:
-                alpha = time_ratio % 1
-            else:
-                alpha = np.clip(time_ratio, 0, 1)
-                if alpha >= 1:
-                    animation.finish()
-                    m.remove_updater(update)
-                    return
-            animation.interpolate(alpha)
-            animation.update_mobjects(dt)
-        animation.total_time += dt
-
-    mobject.add_updater(update)
-    return mobject
+    pass
 
 
 def cycle_animation(animation: Animation, **kwargs) -> Mobject:
-    return turn_animation_into_updater(animation, cycle=True, **kwargs)
+    pass

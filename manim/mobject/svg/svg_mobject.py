@@ -185,13 +185,7 @@ class SVGMobject(VMobject, metaclass=ConvertToOpenGL):
 
         Used as keys in the ``SVG_HASH_TO_MOB_MAP`` caching dictionary.
         """
-        return (
-            self.__class__.__name__,
-            self.svg_default,
-            self.path_string_config,
-            self.file_name,
-            config.renderer,
-        )
+        pass
 
     def generate_mobject(self) -> None:
         """Parse the SVG and translate its elements to submobjects."""

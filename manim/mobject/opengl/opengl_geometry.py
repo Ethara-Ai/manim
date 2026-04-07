@@ -306,18 +306,13 @@ class OpenGLArc(OpenGLTipableVMobject):
         return find_intersection(a1, n1, a2, n2)
 
     def get_start_angle(self) -> float:
-        angle = angle_of_vector(self.get_start() - self.get_arc_center())
-        rv: float = angle % TAU
-        return rv
+        pass
 
     def get_stop_angle(self) -> float:
-        angle = angle_of_vector(self.get_end() - self.get_arc_center())
-        rv: float = angle % TAU
-        return rv
+        pass
 
     def move_arc_center_to(self, point: Point3DLike) -> Self:
-        self.shift(point - self.get_arc_center())
-        return self
+        pass
 
 
 class OpenGLArcBetweenPoints(OpenGLArc):
@@ -366,8 +361,7 @@ class OpenGLCircle(OpenGLArc):
         return self
 
     def point_at_angle(self, angle: float) -> Point3D:
-        start_angle = self.get_start_angle()
-        return self.point_from_proportion((angle - start_angle) / TAU)
+        pass
 
 
 class OpenGLDot(OpenGLCircle):
@@ -499,8 +493,7 @@ class OpenGLLine(OpenGLTipableVMobject):
         self.account_for_buff(self.buff)
 
     def set_path_arc(self, new_value: float) -> None:
-        self.path_arc = new_value
-        self.init_points()
+        pass
 
     def account_for_buff(self, buff: float) -> Self:
         if buff == 0:
@@ -564,22 +557,13 @@ class OpenGLLine(OpenGLTipableVMobject):
 
     def get_projection(self, point: Point3DLike) -> Point3D:
         """Return projection of a point onto the line"""
-        unit_vect = self.get_unit_vector()
-        start = self.get_start()
-        return start + np.dot(point - start, unit_vect) * unit_vect
+        pass
 
     def get_slope(self) -> float:
-        rv: float = np.tan(self.get_angle())
-        return rv
+        pass
 
     def set_angle(self, angle: float, about_point: Point3DLike | None = None) -> Self:
-        if about_point is None:
-            about_point = self.get_start()
-        self.rotate(
-            angle - self.get_angle(),
-            about_point=about_point,
-        )
-        return self
+        pass
 
     def set_length(self, length: float) -> None:
         self.scale(length / self.get_length())
@@ -782,13 +766,10 @@ class OpenGLArrow(OpenGLLine):
         return self
 
     def set_thickness(self, thickness: float) -> Self:
-        self.thickness = thickness
-        self.reset_points_around_ends()
-        return self
+        pass
 
     def set_path_arc(self, path_arc: float) -> None:
-        self.path_arc = path_arc
-        self.reset_points_around_ends()
+        pass
         # return self
 
 

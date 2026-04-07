@@ -277,7 +277,7 @@ class NumberLine(Line):
     def rotate_about_zero(
         self, angle: float, axis: Vector3D = OUT, **kwargs: Any
     ) -> Self:
-        return self.rotate_about_number(0, angle, axis, **kwargs)
+        pass
 
     def rotate_about_number(
         self, number: float, angle: float, axis: Vector3D = OUT, **kwargs: Any
@@ -325,7 +325,7 @@ class NumberLine(Line):
         return result
 
     def get_tick_marks(self) -> VGroup:
-        return self.ticks
+        pass
 
     def get_tick_range(self) -> np.ndarray:
         """Generates the range of values on which labels are plotted based on the
@@ -435,7 +435,7 @@ class NumberLine(Line):
 
     def p2n(self, point: Point3DLike) -> float:
         """Abbreviation for :meth:`~.NumberLine.point_to_number`."""
-        return self.point_to_number(point)
+        pass
 
     def get_unit_size(self) -> float:
         val: float = self.get_length() / (self.x_range[1] - self.x_range[0])
@@ -503,12 +503,10 @@ class NumberLine(Line):
         return num_mob
 
     def get_number_mobjects(self, *numbers: float, **kwargs: Any) -> VGroup:
-        if len(numbers) == 0:
-            numbers = self.default_numbers_to_display()
-        return VGroup([self.get_number_mobject(number, **kwargs) for number in numbers])
+        pass
 
     def get_labels(self) -> VGroup:
-        return self.get_number_mobjects()
+        pass
 
     def add_numbers(
         self,

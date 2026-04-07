@@ -137,20 +137,11 @@ class DecimalNumber(VMobject, metaclass=ConvertToOpenGL):
     @property
     def font_size(self) -> float:
         """The font size of the tex mobject."""
-        return_value: float = self.height / self.initial_height * self._font_size
-        return return_value
+        pass
 
     @font_size.setter
     def font_size(self, font_val: float) -> None:
-        if font_val <= 0:
-            raise ValueError("font_size must be greater than 0.")
-        elif self.height > 0:
-            # sometimes manim generates a SingleStringMathex mobject with 0 height.
-            # can't be scaled regardless and will error without the elif.
-
-            # scale to a factor of the initial height so that setting
-            # font_size does not depend on current size.
-            self.scale(font_val / self.font_size)
+        pass
 
     def _set_submobjects_from_number(self, number: float) -> None:
         self.number = number
@@ -312,7 +303,7 @@ class DecimalNumber(VMobject, metaclass=ConvertToOpenGL):
         return self.number
 
     def increment_value(self, delta_t: float = 1) -> None:
-        self.set_value(self.get_value() + delta_t)
+        pass
 
 
 class Integer(DecimalNumber):

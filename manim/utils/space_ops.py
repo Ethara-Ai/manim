@@ -153,11 +153,7 @@ def angle_axis_from_quaternion(quaternion: Sequence[float]) -> Sequence[float]:
     Sequence[float]
         Gives the angle and axis
     """
-    axis = normalize(quaternion[1:], fall_back=np.array([1, 0, 0]))
-    angle = 2 * np.arccos(quaternion[0])
-    if angle > TAU / 2:
-        angle = TAU - angle
-    return angle, axis
+    pass
 
 
 def quaternion_conjugate(quaternion: Sequence[float]) -> np.ndarray:
@@ -210,9 +206,7 @@ def rotate_vector(
 
 
 def thick_diagonal(dim: int, thickness: int = 2) -> MatrixMN:
-    row_indices = np.arange(dim).repeat(dim).reshape((dim, dim))
-    col_indices = np.transpose(row_indices)
-    return (np.abs(row_indices - col_indices) < thickness).astype("uint8")
+    pass
 
 
 def rotation_matrix_transpose_from_quaternion(quat: np.ndarray) -> list[np.ndarray]:
@@ -243,7 +237,7 @@ def rotation_matrix_transpose_from_quaternion(quat: np.ndarray) -> list[np.ndarr
 
 
 def rotation_matrix_from_quaternion(quat: np.ndarray) -> np.ndarray:
-    return np.transpose(rotation_matrix_transpose_from_quaternion(quat))
+    pass
 
 
 def rotation_matrix_transpose(angle: float, axis: Vector3DLike) -> np.ndarray:
@@ -498,17 +492,17 @@ def regular_vertices(
 
 
 def complex_to_R3(complex_num: complex) -> np.ndarray:
-    return np.array((complex_num.real, complex_num.imag, 0))
+    pass
 
 
 def R3_to_complex(point: Sequence[float]) -> np.ndarray:
-    return complex(*point[:2])
+    pass
 
 
 def complex_func_to_R3_func(
     complex_func: Callable[[complex], complex],
 ) -> Callable[[Point3DLike], Point3D]:
-    return lambda p: complex_to_R3(complex_func(R3_to_complex(p)))
+    pass
 
 
 def center_of_mass(points: PointNDLike_Array) -> PointND:
@@ -639,13 +633,7 @@ def get_winding_number(points: Sequence[np.ndarray]) -> float:
     >>> get_winding_number(polygon.get_vertices())
     np.float64(0.0)
     """
-    total_angle: float = 0
-    for p1, p2 in adjacent_pairs(points):
-        d_angle = angle_of_vector(p2) - angle_of_vector(p1)
-        d_angle = ((d_angle + PI) % TAU) - PI
-        total_angle += d_angle
-    val: float = total_angle / TAU
-    return val
+    pass
 
 
 def shoelace(x_y: Point2D_Array) -> float:
@@ -841,14 +829,7 @@ def spherical_to_cartesian(spherical: Sequence[float]) -> np.ndarray:
 
         phi - The vertical angle of the point to the positive z-axis.
     """
-    r, theta, phi = spherical
-    return np.array(
-        [
-            r * np.cos(theta) * np.sin(phi),
-            r * np.sin(theta) * np.sin(phi),
-            r * np.cos(phi),
-        ],
-    )
+    pass
 
 
 def perpendicular_bisector(
@@ -874,8 +855,4 @@ def perpendicular_bisector(
         A list of two numpy array points that correspond
         to the ends of the perpendicular bisector
     """
-    p1 = line[0]
-    p2 = line[1]
-    direction = cross(p1 - p2, norm_vector)
-    m = midpoint(p1, p2)
-    return [m + direction, m - direction]
+    pass

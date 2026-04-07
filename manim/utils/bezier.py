@@ -120,60 +120,33 @@ def bezier(
     if degree == 0:
 
         def zero_bezier(t: float | ColVector) -> Point3D | Point3D_Array:
-            return np.ones_like(t) * P[0]
+            pass
 
         return zero_bezier
 
     if degree == 1:
 
         def linear_bezier(t: float | ColVector) -> Point3D | Point3D_Array:
-            return P[0] + t * (P[1] - P[0])
+            pass
 
         return linear_bezier
 
     if degree == 2:
 
         def quadratic_bezier(t: float | ColVector) -> Point3D | Point3D_Array:
-            t2 = t * t
-            mt = 1 - t
-            mt2 = mt * mt
-            return mt2 * P[0] + 2 * t * mt * P[1] + t2 * P[2]
+            pass
 
         return quadratic_bezier
 
     if degree == 3:
 
         def cubic_bezier(t: float | ColVector) -> Point3D | Point3D_Array:
-            t2 = t * t
-            t3 = t2 * t
-            mt = 1 - t
-            mt2 = mt * mt
-            mt3 = mt2 * mt
-            return mt3 * P[0] + 3 * t * mt2 * P[1] + 3 * t2 * mt * P[2] + t3 * P[3]
+            pass
 
         return cubic_bezier
 
     def nth_grade_bezier(t: float | ColVector) -> Point3D | Point3D_Array:
-        is_scalar = not isinstance(t, np.ndarray)
-        if is_scalar:
-            B = np.empty((1, *P.shape))
-        else:
-            assert isinstance(t, np.ndarray)
-            t = t.reshape(-1, *[1 for dim in P.shape])
-            B = np.empty((t.shape[0], *P.shape))
-        B[:] = P
-
-        for i in range(degree):
-            # After the i-th iteration (i in [0, ..., d-1]) there are evaluations at t
-            # of (d-i) Bezier curves of grade (i+1), stored in the first d-i slots of B
-            B[:, : degree - i] += t * (B[:, 1 : degree - i + 1] - B[:, : degree - i])
-
-        # In the end, there shall be the evaluation at t of a single Bezier curve of
-        # grade d, stored in the first slot of B
-        if is_scalar:
-            val: Point3D = B[0, 0]
-            return val
-        return B[:, 0]
+        pass
 
     return nth_grade_bezier
 
@@ -631,82 +604,7 @@ def split_bezier(points: BezierPointsLike, t: float) -> Spline:
     :class:`~.Point3D_Array`
         An array containing the control points defining the two Bézier curves.
     """
-    points = np.asarray(points)
-    N, dim = points.shape
-    degree = N - 1
-
-    if degree == 3:
-        mt = 1 - t
-        mt2 = mt * mt
-        mt3 = mt2 * mt
-        t2 = t * t
-        t3 = t2 * t
-        two_mt_t = 2 * mt * t
-        three_mt2_t = 3 * mt2 * t
-        three_mt_t2 = 3 * mt * t2
-
-        # Split matrix S3 explained in the docstring
-        split_matrix = np.array(
-            [
-                [1, 0, 0, 0],
-                [mt, t, 0, 0],
-                [mt2, two_mt_t, t2, 0],
-                [mt3, three_mt2_t, three_mt_t2, t3],
-                [mt3, three_mt2_t, three_mt_t2, t3],
-                [0, mt2, two_mt_t, t2],
-                [0, 0, mt, t],
-                [0, 0, 0, 1],
-            ]
-        )
-
-        return split_matrix @ points
-
-    if degree == 2:
-        mt = 1 - t
-        mt2 = mt * mt
-        t2 = t * t
-        two_tmt = 2 * t * mt
-
-        # Split matrix S2 explained in the docstring
-        split_matrix = np.array(
-            [
-                [1, 0, 0],
-                [mt, t, 0],
-                [mt2, two_tmt, t2],
-                [mt2, two_tmt, t2],
-                [0, mt, t],
-                [0, 0, 1],
-            ]
-        )
-
-        return split_matrix @ points
-
-    if degree == 1:
-        middle = points[0] + t * (points[1] - points[0])
-        return np.array([points[0], middle, middle, points[1]])
-
-    if degree == 0:
-        return np.array([points[0], points[0]])
-
-    # Fallback case for nth degree Béziers
-    arr = np.empty((2, N, dim))
-    arr[1] = points
-    arr[0, 0] = points[0]
-
-    # Example for a cubic Bézier
-    # arr[0] = [P0 .. .. ..]
-    # arr[1] = [P0 P1 P2 P3]
-    for i in range(1, N):
-        # 1st iter: arr[1] = [L0 L1 L2 P3]
-        # 2nd iter: arr[1] = [Q0 Q1 L2 P3]
-        # 3rd iter: arr[1] = [C0 Q1 L2 P3]
-        arr[1, : N - i] += t * (arr[1, 1 : N - i + 1] - arr[1, : N - i])
-        # 1st iter: arr[0] = [P0 L0 .. ..]
-        # 2nd iter: arr[0] = [P0 L0 Q0 ..]
-        # 3rd iter: arr[0] = [P0 L0 Q0 C0]
-        arr[0, i] = arr[1, 0]
-
-    return arr.reshape(2 * N, dim)
+    pass
 
 
 # Memos explained in subdivide_bezier docstring
@@ -1130,7 +1028,7 @@ def mid(start: float | Point3D, end: float | Point3D) -> float | Point3D:
     -------
         The midpoint between the two values
     """
-    return (start + end) / 2.0
+    pass
 
 
 @overload
@@ -1240,12 +1138,7 @@ def match_interpolate(
     >>> match_interpolate(0, 100, 10, 20, 15)
     np.float64(50.0)
     """
-    old_alpha = inverse_interpolate(old_start, old_end, old_value)
-    return interpolate(
-        new_start,
-        new_end,
-        old_alpha,
-    )
+    pass
 
 
 # Figuring out which Bézier curves most smoothly connect a sequence of points
@@ -2005,49 +1898,7 @@ def proportions_along_bezier_curve_for_point(
     :class:`ValueError`
         When ``point`` and the control points have different shapes.
     """
-    # Method taken from
-    # http://polymathprogrammer.com/2012/04/03/does-point-lie-on-bezier-curve/
-
-    if not all(np.shape(point) == np.shape(c_p) for c_p in control_points):
-        raise ValueError(
-            f"Point {point} and Control Points {control_points} have different shapes.",
-        )
-
-    control_points = np.array(control_points)
-    n = len(control_points) - 1
-
-    roots = []
-    for dim, coord in enumerate(point):
-        control_coords = control_points[:, dim]
-        terms = []
-        for term_power in range(n, -1, -1):
-            outercoeff = choose(n, term_power)
-            term = []
-            sign = 1
-            for subterm_num in range(term_power, -1, -1):
-                innercoeff = choose(term_power, subterm_num) * sign
-                subterm = innercoeff * control_coords[subterm_num]
-                if term_power == 0:
-                    subterm -= coord
-                term.append(subterm)
-                sign *= -1
-            terms.append(outercoeff * sum(np.array(term)))
-        if all(term == 0 for term in terms):
-            # Then both Bezier curve and Point lie on the same plane.
-            # Roots will be none, but in this specific instance, we don't need to consider that.
-            continue
-        bezier_polynom = np.polynomial.Polynomial(terms[::-1])
-        polynom_roots = bezier_polynom.roots()
-        if len(polynom_roots) > 0:
-            polynom_roots = np.around(polynom_roots, int(np.log10(1 / round_to)))
-        roots.append(polynom_roots)
-
-    roots = [[root for root in rootlist if root.imag == 0] for rootlist in roots]
-    # Get common roots
-    # arg-type: ignore
-    roots = reduce(np.intersect1d, roots)
-    result = np.asarray([r.real for r in roots if 0 <= r.real <= 1])
-    return result
+    pass
 
 
 def point_lies_on_bezier(
@@ -2077,6 +1928,4 @@ def point_lies_on_bezier(
     bool
         Whether the point lies on the curve.
     """
-    roots = proportions_along_bezier_curve_for_point(point, control_points, round_to)
-
-    return len(roots) > 0
+    pass

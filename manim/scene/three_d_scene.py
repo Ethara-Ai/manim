@@ -86,18 +86,7 @@ class ThreeDScene(Scene):
             The new center of the camera frame in cartesian coordinates.
 
         """
-        if phi is not None:
-            self.renderer.camera.set_phi(phi)
-        if theta is not None:
-            self.renderer.camera.set_theta(theta)
-        if focal_distance is not None:
-            self.renderer.camera.set_focal_distance(focal_distance)
-        if gamma is not None:
-            self.renderer.camera.set_gamma(gamma)
-        if zoom is not None:
-            self.renderer.camera.set_zoom(zoom)
-        if frame_center is not None:
-            self.renderer.camera._frame_center.move_to(frame_center)
+        pass
 
     def begin_ambient_camera_rotation(self, rate: float = 0.02, about: str = "theta"):
         """
@@ -112,48 +101,11 @@ class ThreeDScene(Scene):
         about
             one of 3 options: ["theta", "phi", "gamma"]. defaults to theta.
         """
-        # TODO, use a ValueTracker for rate, so that it
-        # can begin and end smoothly
-        about: str = about.lower()
-        try:
-            if config.renderer == RendererType.CAIRO:
-                trackers = {
-                    "theta": self.camera.theta_tracker,
-                    "phi": self.camera.phi_tracker,
-                    "gamma": self.camera.gamma_tracker,
-                }
-                x: ValueTracker = trackers[about]
-                x.add_updater(lambda m, dt: x.increment_value(rate * dt))
-                self.add(x)
-            elif config.renderer == RendererType.OPENGL:
-                cam: OpenGLCamera = self.camera
-                methods = {
-                    "theta": cam.increment_theta,
-                    "phi": cam.increment_phi,
-                    "gamma": cam.increment_gamma,
-                }
-                cam.add_updater(lambda m, dt: methods[about](rate * dt))
-                self.add(self.camera)
-        except Exception as e:
-            raise ValueError("Invalid ambient rotation angle.") from e
+        pass
 
     def stop_ambient_camera_rotation(self, about="theta"):
         """This method stops all ambient camera rotation."""
-        about: str = about.lower()
-        try:
-            if config.renderer == RendererType.CAIRO:
-                trackers = {
-                    "theta": self.camera.theta_tracker,
-                    "phi": self.camera.phi_tracker,
-                    "gamma": self.camera.gamma_tracker,
-                }
-                x: ValueTracker = trackers[about]
-                x.clear_updaters()
-                self.remove(x)
-            elif config.renderer == RendererType.OPENGL:
-                self.camera.clear_updaters()
-        except Exception as e:
-            raise ValueError("Invalid ambient rotation angle.") from e
+        pass
 
     def begin_3dillusion_camera_rotation(
         self,
@@ -176,37 +128,11 @@ class ThreeDScene(Scene):
             The azimutal angle the camera should move around. Defaults
             to the current theta angle.
         """
-        if origin_theta is None:
-            origin_theta = self.renderer.camera.theta_tracker.get_value()
-        if origin_phi is None:
-            origin_phi = self.renderer.camera.phi_tracker.get_value()
-
-        val_tracker_theta = ValueTracker(0)
-
-        def update_theta(m, dt):
-            val_tracker_theta.increment_value(dt * rate)
-            val_for_left_right = 0.2 * np.sin(val_tracker_theta.get_value())
-            return m.set_value(origin_theta + val_for_left_right)
-
-        self.renderer.camera.theta_tracker.add_updater(update_theta)
-        self.add(self.renderer.camera.theta_tracker)
-
-        val_tracker_phi = ValueTracker(0)
-
-        def update_phi(m, dt):
-            val_tracker_phi.increment_value(dt * rate)
-            val_for_up_down = 0.1 * np.cos(val_tracker_phi.get_value()) - 0.1
-            return m.set_value(origin_phi + val_for_up_down)
-
-        self.renderer.camera.phi_tracker.add_updater(update_phi)
-        self.add(self.renderer.camera.phi_tracker)
+        pass
 
     def stop_3dillusion_camera_rotation(self):
         """This method stops all illusion camera rotations."""
-        self.renderer.camera.theta_tracker.clear_updaters()
-        self.remove(self.renderer.camera.theta_tracker)
-        self.renderer.camera.phi_tracker.clear_updaters()
-        self.remove(self.renderer.camera.phi_tracker)
+        pass
 
     def move_camera(
         self,
@@ -247,67 +173,7 @@ class ThreeDScene(Scene):
             Any other animations to be played at the same time.
 
         """
-        anims = []
-
-        if config.renderer == RendererType.CAIRO:
-            self.camera: ThreeDCamera
-            value_tracker_pairs = [
-                (phi, self.camera.phi_tracker),
-                (theta, self.camera.theta_tracker),
-                (focal_distance, self.camera.focal_distance_tracker),
-                (gamma, self.camera.gamma_tracker),
-                (zoom, self.camera.zoom_tracker),
-            ]
-            for value, tracker in value_tracker_pairs:
-                if value is not None:
-                    anims.append(tracker.animate.set_value(value))
-            if frame_center is not None:
-                anims.append(self.camera._frame_center.animate.move_to(frame_center))
-        elif config.renderer == RendererType.OPENGL:
-            cam: OpenGLCamera = self.camera
-            cam2 = cam.copy()
-            methods = {
-                "theta": cam2.set_theta,
-                "phi": cam2.set_phi,
-                "gamma": cam2.set_gamma,
-                "zoom": cam2.scale,
-                "frame_center": cam2.move_to,
-            }
-            if frame_center is not None:
-                if isinstance(frame_center, OpenGLMobject):
-                    frame_center = frame_center.get_center()
-                frame_center = list(frame_center)
-
-            zoom_value = None
-            if zoom is not None:
-                zoom_value = config.frame_height / (zoom * cam.height)
-
-            for value, method in [
-                [theta, "theta"],
-                [phi, "phi"],
-                [gamma, "gamma"],
-                [zoom_value, "zoom"],
-                [frame_center, "frame_center"],
-            ]:
-                if value is not None:
-                    methods[method](value)
-
-            if focal_distance is not None:
-                warnings.warn(
-                    "focal distance of OpenGLCamera can not be adjusted.",
-                    stacklevel=2,
-                )
-
-            anims += [Transform(cam, cam2)]
-
-        self.play(*anims + added_anims, **kwargs)
-
-        # These lines are added to improve performance. If manim thinks that frame_center is moving,
-        # it is required to redraw every object. These lines remove frame_center from the Scene once
-        # its animation is done, ensuring that manim does not think that it is moving. Since the
-        # frame_center is never actually drawn, this shouldn't break anything.
-        if frame_center is not None and config.renderer == RendererType.CAIRO:
-            self.remove(self.camera._frame_center)
+        pass
 
     def get_moving_mobjects(self, *animations: Animation):
         """
@@ -345,14 +211,7 @@ class ThreeDScene(Scene):
                 use_static_center_func : bool
                 center_func : function
         """
-        if config.renderer == RendererType.CAIRO:
-            self.add(*mobjects)
-            self.renderer.camera.add_fixed_orientation_mobjects(*mobjects, **kwargs)
-        elif config.renderer == RendererType.OPENGL:
-            for mob in mobjects:
-                mob: OpenGLMobject
-                mob.fix_orientation()
-                self.add(mob)
+        pass
 
     def add_fixed_in_frame_mobjects(self, *mobjects: Mobject):
         """
@@ -366,15 +225,7 @@ class ThreeDScene(Scene):
         *mobjects
             The Mobjects whose orientation must be fixed.
         """
-        if config.renderer == RendererType.CAIRO:
-            self.add(*mobjects)
-            self.camera: ThreeDCamera
-            self.camera.add_fixed_in_frame_mobjects(*mobjects)
-        elif config.renderer == RendererType.OPENGL:
-            for mob in mobjects:
-                mob: OpenGLMobject
-                mob.fix_in_frame()
-                self.add(mob)
+        pass
 
     def remove_fixed_orientation_mobjects(self, *mobjects: Mobject):
         """
@@ -388,13 +239,7 @@ class ThreeDScene(Scene):
         *mobjects
             The Mobjects whose orientation must be unfixed.
         """
-        if config.renderer == RendererType.CAIRO:
-            self.renderer.camera.remove_fixed_orientation_mobjects(*mobjects)
-        elif config.renderer == RendererType.OPENGL:
-            for mob in mobjects:
-                mob: OpenGLMobject
-                mob.unfix_orientation()
-                self.remove(mob)
+        pass
 
     def remove_fixed_in_frame_mobjects(self, *mobjects: Mobject):
         """
@@ -407,13 +252,7 @@ class ThreeDScene(Scene):
         *mobjects
             The Mobjects whose position and orientation must be unfixed.
         """
-        if config.renderer == RendererType.CAIRO:
-            self.renderer.camera.remove_fixed_in_frame_mobjects(*mobjects)
-        elif config.renderer == RendererType.OPENGL:
-            for mob in mobjects:
-                mob: OpenGLMobject
-                mob.unfix_from_frame()
-                self.remove(mob)
+        pass
 
     ##
     def set_to_default_angled_camera_orientation(self, **kwargs):
@@ -427,11 +266,7 @@ class ThreeDScene(Scene):
             Some recognised kwargs are phi, theta, focal_distance, gamma,
             which have the same meaning as the parameters in set_camera_orientation.
         """
-        config = dict(
-            self.default_camera_orientation_kwargs,
-        )  # Where doe this come from?
-        config.update(kwargs)
-        self.set_camera_orientation(**config)
+        pass
 
 
 class SpecialThreeDScene(ThreeDScene):
@@ -525,8 +360,7 @@ class SpecialThreeDScene(ThreeDScene):
         :class:`~.Sphere`
             The sphere object.
         """
-        config = merge_dicts_recursively(self.sphere_config, kwargs)
-        return Sphere(**config)
+        pass
 
     def get_default_camera_position(self):
         """
@@ -537,8 +371,8 @@ class SpecialThreeDScene(ThreeDScene):
         dict
             Dictionary of phi, theta, focal_distance, and gamma.
         """
-        return self.default_angled_camera_position
+        pass
 
     def set_camera_to_default_position(self):
         """Sets the camera to its default position."""
-        self.set_camera_orientation(**self.default_angled_camera_position)
+        pass

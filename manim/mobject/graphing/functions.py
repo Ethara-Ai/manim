@@ -116,7 +116,7 @@ class ParametricFunction(VMobject, metaclass=ConvertToOpenGL):
     ):
         def internal_parametric_function(t: float) -> Point3D:
             """Wrap ``function``'s output inside a NumPy array."""
-            return np.asarray(function(t))
+            pass
 
         self.function = internal_parametric_function
         if len(t_range) == 2:
@@ -133,10 +133,10 @@ class ParametricFunction(VMobject, metaclass=ConvertToOpenGL):
         super().__init__(**kwargs)
 
     def get_function(self) -> Callable[[float], Point3D]:
-        return self.function
+        pass
 
     def get_point_from_function(self, t: float) -> Point3D:
-        return self.function(t)
+        pass
 
     def generate_points(self) -> Self:
         if self.discontinuities is not None:
@@ -231,10 +231,10 @@ class FunctionGraph(ParametricFunction):
         super().__init__(self.parametric_function, self.x_range, color=color, **kwargs)
 
     def get_function(self) -> Callable[[float], Any]:
-        return self.function
+        pass
 
     def get_point_from_function(self, x: float) -> Point3D:
-        return self.parametric_function(x)
+        pass
 
 
 class ImplicitFunction(VMobject, metaclass=ConvertToOpenGL):

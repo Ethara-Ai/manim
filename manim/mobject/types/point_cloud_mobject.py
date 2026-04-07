@@ -141,68 +141,34 @@ class PMobject(Mobject, metaclass=ConvertToOpenGL):
         inner_color: ParsableManimColor = WHITE,
         outer_color: ParsableManimColor = BLACK,
     ) -> Self:
-        start_rgba, end_rgba = list(map(color_to_rgba, [inner_color, outer_color]))
-        if center is None:
-            center = self.get_center()
-        for mob in self.family_members_with_points():
-            distances = np.abs(self.points - center)
-            alphas = np.linalg.norm(distances, axis=1) / radius
-
-            mob.rgbas = np.array(
-                np.array(
-                    [interpolate(start_rgba, end_rgba, alpha) for alpha in alphas],
-                ),
-            )
-        return self
+        pass
 
     def match_colors(self, mobject: Mobject) -> Self:
-        Mobject.align_data(self, mobject)
-        self.rgbas = np.array(mobject.rgbas)
-        return self
+        pass
 
     def filter_out(self, condition: npt.NDArray) -> Self:
-        for mob in self.family_members_with_points():
-            to_eliminate = ~np.apply_along_axis(condition, 1, mob.points)
-            mob.points = mob.points[to_eliminate]
-            mob.rgbas = mob.rgbas[to_eliminate]
-        return self
+        pass
 
     def thin_out(self, factor: int = 5) -> Self:
         """Removes all but every nth point for n = factor"""
-        for mob in self.family_members_with_points():
-            num_points = self.get_num_points()
-            mob.apply_over_attr_arrays(
-                lambda arr, n=num_points: arr[np.arange(0, n, factor)],  # type: ignore[misc]
-            )
-        return self
+        pass
 
     def sort_points(
         self, function: Callable[[npt.NDArray[ManimFloat]], float] = lambda p: p[0]
     ) -> Self:
         """Function is any map from R^3 to R"""
-        for mob in self.family_members_with_points():
-            indices = np.argsort(np.apply_along_axis(function, 1, mob.points))
-            mob.apply_over_attr_arrays(lambda arr, idx=indices: arr[idx])  # type: ignore[misc]
-        return self
+        pass
 
     def fade_to(
         self, color: ParsableManimColor, alpha: float, family: bool = True
     ) -> Self:
-        self.rgbas = interpolate(self.rgbas, color_to_rgba(color), alpha)
-        for mob in self.submobjects:
-            mob.fade_to(color, alpha, family)
-        return self
+        pass
 
     def get_all_rgbas(self) -> npt.NDArray:
-        return self.get_merged_array("rgbas")
+        pass
 
     def ingest_submobjects(self) -> Self:
-        attrs = self.get_array_attrs()
-        arrays = list(map(self.get_merged_array, attrs))
-        for attr, array in zip(attrs, arrays, strict=True):
-            setattr(self, attr, array)
-        self.submobjects = []
-        return self
+        pass
 
     def get_color(self) -> ManimColor:
         return rgba_to_color(self.rgbas[0, :])
@@ -315,10 +281,7 @@ class PGroup(PMobject):
     def fade_to(
         self, color: ParsableManimColor, alpha: float, family: bool = True
     ) -> Self:
-        if family:
-            for mob in self.submobjects:
-                mob.fade_to(color, alpha, family)
-        return self
+        pass
 
 
 class PointCloudDot(Mobject1D):

@@ -155,13 +155,7 @@ def z_rotation_matrix(z: float = 0) -> MatrixMN:
 def rotate_in_place_matrix(
     initial_position: Point3D, x: float = 0, y: float = 0, z: float = 0
 ) -> MatrixMN:
-    return np.matmul(
-        translation_matrix(*-initial_position),
-        np.matmul(
-            rotation_matrix(x, y, z),
-            translation_matrix(*initial_position),
-        ),
-    )
+    pass
 
 
 def rotation_matrix(x: float = 0, y: float = 0, z: float = 0) -> MatrixMN:

@@ -89,8 +89,7 @@ class Homotopy(Animation):
 
     def function_at_time_t(self, t: float) -> MappingFunction:
         def mapping_function(p: Point3D) -> Point3D:
-            x, y, z = p
-            return np.array(self.homotopy(x, y, z, t))
+            pass
 
         return mapping_function
 

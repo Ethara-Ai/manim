@@ -148,7 +148,7 @@ class VectorField(VGroup):
             The shifted vector field function.
 
         """
-        return lambda p: func(p - shift_vector)
+        pass
 
     @staticmethod
     def scale_func(
@@ -185,7 +185,7 @@ class VectorField(VGroup):
             The scaled vector field function.
 
         """
-        return lambda p: func(p * scalar)
+        pass
 
     def fit_to_coordinate_system(self, coordinate_system: CoordinateSystem):
         """Scale the vector field to fit a coordinate system.
@@ -201,7 +201,7 @@ class VectorField(VGroup):
             The coordinate system to fit the vector field to.
 
         """
-        self.apply_function(lambda pos: coordinate_system.coords_to_point(*pos))
+        pass
 
     def nudge(
         self,
@@ -259,34 +259,7 @@ class VectorField(VGroup):
                     self.wait(6)
 
         """
-
-        def runge_kutta(self, p: Sequence[float], step_size: float) -> float:
-            """Returns the change in position of a point along a vector field.
-            Parameters
-            ----------
-            p
-               The position of each point being moved along the vector field.
-            step_size
-               A scalar that is used to determine how much a point is shifted in a single step.
-
-            Returns
-            -------
-            float
-               How much the point is shifted.
-            """
-            k_1 = self.func(p)
-            k_2 = self.func(p + step_size * (k_1 * 0.5))
-            k_3 = self.func(p + step_size * (k_2 * 0.5))
-            k_4 = self.func(p + step_size * k_3)
-            return step_size / 6.0 * (k_1 + 2.0 * k_2 + 2.0 * k_3 + k_4)
-
-        step_size = dt / substeps
-        for _ in range(substeps):
-            if pointwise:
-                mob.apply_function(lambda p: p + runge_kutta(self, p, step_size))
-            else:
-                mob.shift(runge_kutta(self, mob.get_center(), step_size))
-        return self
+        pass
 
     def nudge_submobjects(
         self,
@@ -313,9 +286,7 @@ class VectorField(VGroup):
             This vector field.
 
         """
-        for mob in self.submobjects:
-            self.nudge(mob, dt, substeps, pointwise)
-        return self
+        pass
 
     def get_nudge_updater(
         self,
@@ -338,7 +309,7 @@ class VectorField(VGroup):
         Callable[[Mobject, float], Mobject]
             The update function.
         """
-        return lambda mob, dt: self.nudge(mob, dt * speed, pointwise=pointwise)
+        pass
 
     def start_submobject_movement(
         self,
@@ -362,13 +333,7 @@ class VectorField(VGroup):
             This vector field.
 
         """
-        self.stop_submobject_movement()
-        self.submob_movement_updater = lambda mob, dt: mob.nudge_submobjects(
-            dt * speed,
-            pointwise=pointwise,
-        )
-        self.add_updater(self.submob_movement_updater)
-        return self
+        pass
 
     def stop_submobject_movement(self) -> VectorField:
         """Stops the continuous movement started using :meth:`start_submobject_movement`.
@@ -378,9 +343,7 @@ class VectorField(VGroup):
         VectorField
             This vector field.
         """
-        self.remove_updater(self.submob_movement_updater)
-        self.submob_movement_updater = None
-        return self
+        pass
 
     def get_colored_background_image(self, sampling_rate: int = 5) -> Image.Image:
         """Generate an image that displays the vector field.
@@ -910,16 +873,7 @@ class StreamLines(VectorField):
                     self.wait()
 
         """
-        if run_time is None:
-            run_time = self.virtual_time
-        if lag_ratio is None:
-            lag_ratio = run_time / 2 / len(self.submobjects)
-
-        animations = [
-            Create(line, run_time=run_time, **kwargs) for line in self.stream_lines
-        ]
-        random.shuffle(animations)
-        return AnimationGroup(*animations, lag_ratio=lag_ratio)
+        pass
 
     def start_animation(
         self,
@@ -961,32 +915,7 @@ class StreamLines(VectorField):
                     self.wait(stream_lines.virtual_time / stream_lines.flow_speed)
 
         """
-        for line in self.stream_lines:
-            run_time = line.duration / flow_speed
-            line.anim = line_animation_class(
-                line,
-                run_time=run_time,
-                rate_func=rate_func,
-                time_width=time_width,
-                **kwargs,
-            )
-            line.anim.begin()
-            line.time = random.random() * self.virtual_time
-            if warm_up:
-                line.time *= -1
-            self.add(line.anim.mobject)
-
-        def updater(mob, dt):
-            for line in mob.stream_lines:
-                line.time += dt * flow_speed
-                if line.time >= self.virtual_time:
-                    line.time -= self.virtual_time
-                line.anim.interpolate(np.clip(line.time / line.anim.run_time, 0, 1))
-
-        self.add_updater(updater)
-        self.flow_animation = updater
-        self.flow_speed = flow_speed
-        self.time_width = time_width
+        pass
 
     def end_animation(self) -> AnimationGroup:
         """End the stream line animation smoothly.
@@ -1024,17 +953,10 @@ class StreamLines(VectorField):
             raise ValueError("You have to start the animation before fading it out.")
 
         def hide_and_wait(mob, alpha):
-            if alpha == 0:
-                mob.set_stroke(opacity=0)
-            elif alpha == 1:
-                mob.set_stroke(opacity=1)
+            pass
 
         def finish_updater_cycle(line, alpha):
-            line.time += dt * self.flow_speed
-            line.anim.interpolate(min(line.time / line.anim.run_time, 1))
-            if alpha == 1:
-                self.remove(line.anim.mobject)
-                line.anim.finish()
+            pass
 
         max_run_time = self.virtual_time / self.flow_speed
         creation_rate_func = ease_out_sine

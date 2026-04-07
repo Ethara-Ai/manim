@@ -94,7 +94,7 @@ class ShaderWrapper:
         return self.id
 
     def get_program_id(self) -> int:
-        return self.program_id
+        pass
 
     def create_id(self):
         # A unique id for a shader
@@ -136,14 +136,10 @@ class ShaderWrapper:
         }
 
     def get_program_code(self):
-        return self.program_code
+        pass
 
     def replace_code(self, old: str, new: str) -> None:
-        code_map = self.program_code
-        for name, code in code_map.items():
-            if code:
-                code_map[name] = re.sub(old, new, code)
-        self.refresh_id()
+        pass
 
     def combine_with(self, *shader_wrappers: "ShaderWrapper") -> Self:  # noqa: UP037
         # Assume they are of the same type
@@ -205,5 +201,4 @@ def get_shader_code_from_file(filename: Path) -> str | None:
 
 
 def get_colormap_code(rgb_list: FloatRGBLike_Array) -> str:
-    data = ",".join("vec3({}, {}, {})".format(*rgb) for rgb in rgb_list)
-    return f"vec3[{len(rgb_list)}]({data})"
+    pass

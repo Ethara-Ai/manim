@@ -285,69 +285,7 @@ class Surface(VGroup, metaclass=ConvertToOpenGL):
                     surface_plane.set_fill_by_value(axes=axes, colorscale=[(RED, -0.5), (YELLOW, 0), (GREEN, 0.5)], axis=2)
                     self.add(axes, surface_plane)
         """
-        if "colors" in kwargs and colorscale is None:
-            colorscale = kwargs.pop("colors")
-            if kwargs:
-                raise ValueError(
-                    "Unsupported keyword argument(s): "
-                    f"{', '.join(str(key) for key in kwargs)}"
-                )
-        if colorscale is None:
-            logger.warning(
-                "The value passed to the colorscale keyword argument was None, "
-                "the surface fill color has not been changed"
-            )
-            return self
-        colorscale_list = list(colorscale)
-
-        ranges = [axes.x_range, axes.y_range, axes.z_range]
-        assert isinstance(colorscale_list, list)
-        new_colors: list[ManimColor]
-        if type(colorscale_list[0]) is tuple and len(colorscale_list[0]) == 2:
-            new_colors, pivots = [
-                [ManimColor(i) for i, j in colorscale_list],
-                [j for i, j in colorscale_list],
-            ]
-        else:
-            new_colors = [ManimColor(i) for i in colorscale_list]
-            current_range = ranges[axis]
-
-            assert current_range is not None
-            pivot_min = current_range[0]
-            pivot_max = current_range[1]
-            pivot_frequency = (pivot_max - pivot_min) / (len(new_colors) - 1)
-            pivots = np.arange(
-                start=pivot_min,
-                stop=pivot_max + pivot_frequency,
-                step=pivot_frequency,
-            )
-
-        for mob in self.family_members_with_points():
-            axis_value = axes.point_to_coords(mob.get_midpoint())[axis]
-            if axis_value <= pivots[0]:
-                mob.set_color(new_colors[0])
-            elif axis_value >= pivots[-1]:
-                mob.set_color(new_colors[-1])
-            else:
-                for i, pivot in enumerate(pivots):
-                    if pivot > axis_value:
-                        color_index = (axis_value - pivots[i - 1]) / (
-                            pivots[i] - pivots[i - 1]
-                        )
-                        color_index = min(color_index, 1)
-                        mob_color = interpolate_color(
-                            new_colors[i - 1],
-                            new_colors[i],
-                            color_index,
-                        )
-                        if config.renderer == RendererType.OPENGL:
-                            assert isinstance(mob, OpenGLMobject)
-                            mob.set_color(mob_color, recurse=False)
-                        elif config.renderer == RendererType.CAIRO:
-                            mob.set_color(mob_color, family=False)
-                        break
-
-        return self
+        pass
 
 
 # Specific shapes
@@ -1133,13 +1071,7 @@ class Line3D(Cylinder):
                     line2 = Line3D.parallel_to(line1, color=YELLOW)
                     self.add(ax, line1, line2)
         """
-        np_point = np.asarray(point)
-        vect = normalize(line.vect)
-        return cls(
-            np_point + vect * length / 2,
-            np_point - vect * length / 2,
-            **kwargs,
-        )
+        pass
 
     @classmethod
     def perpendicular_to(
@@ -1181,19 +1113,7 @@ class Line3D(Cylinder):
                     line2 = Line3D.perpendicular_to(line1, color=BLUE)
                     self.add(ax, line1, line2)
         """
-        np_point = np.asarray(point)
-
-        norm = np.cross(line.vect, np_point - line.start)
-        if all(np.linalg.norm(norm) == np.zeros(3)):
-            raise ValueError("Could not find the perpendicular.")
-
-        start, end = perpendicular_bisector([line.start, line.end], norm)
-        vect = normalize(end - start)
-        return cls(
-            np_point + vect * length / 2,
-            np_point - vect * length / 2,
-            **kwargs,
-        )
+        pass
 
 
 class Arrow3D(Line3D):

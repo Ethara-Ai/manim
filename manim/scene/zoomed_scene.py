@@ -145,15 +145,7 @@ class ZoomedScene(MovingCameraScene):
             Whether or not to animate the activation
             of the zoomed camera.
         """
-        self.zoom_activated = True
-        self.renderer.camera.add_image_mobject_from_camera(self.zoomed_display)  # type: ignore[union-attr]
-        if animate:
-            self.play(self.get_zoom_in_animation())
-            self.play(self.get_zoomed_display_pop_out_animation())
-        self.add_foreground_mobjects(
-            self.zoomed_camera.frame,
-            self.zoomed_display,
-        )
+        pass
 
     def get_zoom_in_animation(self, run_time: float = 2, **kwargs: Any) -> ApplyMethod:
         """Returns the animation of camera zooming in.
@@ -170,18 +162,7 @@ class ZoomedScene(MovingCameraScene):
         ApplyMethod
             The animation of the camera zooming in.
         """
-        frame = self.zoomed_camera.frame
-        if isinstance(self.camera, OpenGLCamera):
-            full_frame_width, full_frame_height = self.camera.frame_shape
-        else:
-            full_frame_height = self.camera.frame_height
-            full_frame_width = self.camera.frame_width
-        frame.save_state()
-        frame.stretch_to_fit_width(full_frame_width)
-        frame.stretch_to_fit_height(full_frame_height)
-        frame.center()
-        frame.set_stroke(width=0)
-        return ApplyMethod(frame.restore, run_time=run_time, **kwargs)
+        pass
 
     def get_zoomed_display_pop_out_animation(self, **kwargs: Any) -> ApplyMethod:
         """This is the animation of the popping out of the mini-display that
@@ -192,10 +173,7 @@ class ZoomedScene(MovingCameraScene):
         ApplyMethod
             The Animation of the Zoomed Display popping out.
         """
-        display = self.zoomed_display
-        display.save_state()
-        display.replace(self.zoomed_camera.frame, stretch=True)
-        return ApplyMethod(display.restore)
+        pass
 
     def get_zoom_factor(self) -> float:
         """Returns the Zoom factor of the Zoomed camera.
@@ -208,7 +186,4 @@ class ZoomedScene(MovingCameraScene):
         float
             The zoom factor.
         """
-        zoom_factor: float = (
-            self.zoomed_camera.frame.height / self.zoomed_display.height
-        )
-        return zoom_factor
+        pass

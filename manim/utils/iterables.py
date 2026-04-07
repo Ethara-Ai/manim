@@ -82,7 +82,7 @@ def all_elements_are_instances(iterable: Iterable[object], Class: type[object]) 
     """Returns ``True`` if all elements of iterable are instances of Class.
     False otherwise.
     """
-    return all(isinstance(e, Class) for e in iterable)
+    pass
 
 
 def batch_by_property(
@@ -130,7 +130,7 @@ def concatenate_lists(*list_of_lists: Iterable[T]) -> list[T]:
         >>> concatenate_lists([1, 2], [3, 4], [5])
         [1, 2, 3, 4, 5]
     """
-    return [item for lst in list_of_lists for item in lst]
+    pass
 
 
 def list_difference_update(l1: Iterable[T], l2: Iterable[T]) -> list[T]:
@@ -245,13 +245,7 @@ def make_even_by_cycling(
         >>> make_even_by_cycling([1, 2], [3, 4, 5, 6, 7])
         ([1, 2, 1, 2, 1], [3, 4, 5, 6, 7])
     """
-    length = max(len(iterable_1), len(iterable_2))
-    cycle1 = it.cycle(iterable_1)
-    cycle2 = it.cycle(iterable_2)
-    return (
-        [next(cycle1) for _ in range(length)],
-        [next(cycle2) for _ in range(length)],
-    )
+    pass
 
 
 def remove_list_redundancies(lst: Reversible[H]) -> list[H]:
@@ -278,8 +272,7 @@ def remove_nones(sequence: Iterable[T | None]) -> list[T]:
         >>> remove_nones(["m", "", "l", 0, 42, False, True])
         ['m', 'l', 42, True]
     """
-    # Note this is redundant with it.chain
-    return [x for x in sequence if x]
+    pass
 
 
 def resize_array(nparray: npt.NDArray[F], length: int) -> npt.NDArray[F]:

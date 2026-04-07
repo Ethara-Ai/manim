@@ -229,7 +229,7 @@ class ManimColor:
         operations. It is used for operators and can be used when implementing a custom
         color space.
         """
-        return self._internal_value
+        pass
 
     @property
     def _internal_value(self) -> ManimColorInternal:
@@ -241,7 +241,7 @@ class ManimColor:
         ManimColorInternal
             Internal color representation.
         """
-        return self.__value
+        pass
 
     @_internal_value.setter
     def _internal_value(self, value: ManimColorInternal) -> None:
@@ -257,11 +257,7 @@ class ManimColor:
         TypeError
             If an invalid array is passed.
         """
-        if not isinstance(value, np.ndarray):
-            raise TypeError("Value must be a NumPy array.")
-        if value.shape[0] != 4:
-            raise TypeError("Array must have exactly 4 values.")
-        self.__value: ManimColorInternal = value
+        pass
 
     @classmethod
     def _construct_from_space(
@@ -464,8 +460,7 @@ class ManimColor:
         int
             Integer representation of the color.
         """
-        tmp = (self._internal_value[:3] * 255).astype(dtype=np.byte).tobytes()
-        return int.from_bytes(tmp, "big")
+        pass
 
     def to_rgb(self) -> FloatRGB:
         """Convert the current :class:`ManimColor` into an RGB array of floats.
@@ -495,7 +490,7 @@ class ManimColor:
         RGBA_Array_Float
             RGBA array of 4 floats from 0.0 to 1.0.
         """
-        return self._internal_value
+        pass
 
     def to_int_rgba(self) -> IntRGBA:
         """Convert the current ManimColor into an RGBA array of integers.
@@ -506,7 +501,7 @@ class ManimColor:
         RGBA_Array_Int
             RGBA array of 4 integers from 0 to 255.
         """
-        return (self._internal_value * 255).astype(int)
+        pass
 
     def to_rgba_with_alpha(self, alpha: float) -> FloatRGBA:
         """Convert the current :class:`ManimColor` into an RGBA array of floats. This is
@@ -582,7 +577,7 @@ class ManimColor:
         HSV_Array_Float
             An HSV array of 3 floats from 0.0 to 1.0.
         """
-        return np.array(colorsys.rgb_to_hsv(*self.to_rgb()))
+        pass
 
     def to_hsl(self) -> FloatHSL:
         """Convert the :class:`ManimColor` to an HSL array.
@@ -599,8 +594,7 @@ class ManimColor:
         HSL_Array_Float
             An HSL array of 3 floats from 0.0 to 1.0.
         """
-        hls = colorsys.rgb_to_hls(*self.to_rgb())
-        return np.array([hls[0], hls[2], hls[1]])
+        pass
 
     def invert(self, with_alpha: bool = False) -> Self:
         """Return a new, linearly inverted version of this :class:`ManimColor` (no
@@ -671,11 +665,7 @@ class ManimColor:
         --------
         :meth:`lighter`
         """
-        from manim.utils.color.manim_colors import BLACK
-
-        alpha = self._internal_space[3]
-        black = self._from_internal(BLACK._internal_value)
-        return self.interpolate(black, blend).opacity(alpha)
+        pass
 
     def lighter(self, blend: float = 0.2) -> Self:
         """Return a new color that is lighter than the current color, i.e.
@@ -697,11 +687,7 @@ class ManimColor:
         --------
         :meth:`darker`
         """
-        from manim.utils.color.manim_colors import WHITE
-
-        alpha = self._internal_space[3]
-        white = self._from_internal(WHITE._internal_value)
-        return self.interpolate(white, blend).opacity(alpha)
+        pass
 
     def contrasting(
         self,
@@ -732,17 +718,7 @@ class ManimColor:
         ManimColor
             The contrasting :class:`ManimColor`.
         """
-        from manim.utils.color.manim_colors import BLACK, WHITE
-
-        luminance, _, _ = colorsys.rgb_to_yiq(*self.to_rgb())
-        if luminance < threshold:
-            if light is not None:
-                return light
-            return self._from_internal(WHITE._internal_value)
-        else:
-            if dark is not None:
-                return dark
-            return self._from_internal(BLACK._internal_value)
+        pass
 
     def opacity(self, opacity: float) -> Self:
         """Create a new :class:`ManimColor` with the given opacity and the same color
@@ -758,9 +734,7 @@ class ManimColor:
         ManimColor
             The new :class:`ManimColor` with the same color values and the new opacity.
         """
-        tmp = self._internal_space.copy()
-        tmp[-1] = opacity
-        return self._construct_from_space(tmp)
+        pass
 
     def into(self, class_type: type[ManimColorT]) -> ManimColorT:
         """Convert the current color into a different colorspace given by ``class_type``,
@@ -778,7 +752,7 @@ class ManimColor:
             A new color object of type ``class_type`` and the same
             :attr:`_internal_value` as the original color.
         """
-        return class_type._from_internal(self._internal_value)
+        pass
 
     @classmethod
     def _from_internal(cls, value: ManimColorInternal) -> Self:
@@ -860,7 +834,7 @@ class ManimColor:
         ManimColor
             The :class:`ManimColor` represented by the hex string.
         """
-        return cls._from_internal(ManimColor(hex_str, alpha)._internal_value)
+        pass
 
     @classmethod
     def from_hsv(cls, hsv: FloatHSVLike, alpha: float = 1.0) -> Self:
@@ -879,8 +853,7 @@ class ManimColor:
             The :class:`ManimColor` with the corresponding RGB values to the given HSV
             array.
         """
-        rgb = colorsys.hsv_to_rgb(*hsv)
-        return cls._from_internal(ManimColor(rgb, alpha)._internal_value)
+        pass
 
     @classmethod
     def from_hsl(cls, hsl: FloatHSLLike, alpha: float = 1.0) -> Self:
@@ -899,8 +872,7 @@ class ManimColor:
             The :class:`ManimColor` with the corresponding RGB values to the given HSL
             array.
         """
-        rgb = colorsys.hls_to_rgb(hsl[0], hsl[2], hsl[1])
-        return cls._from_internal(ManimColor(rgb, alpha)._internal_value)
+        pass
 
     @overload
     @classmethod
@@ -1114,61 +1086,55 @@ class HSV(ManimColor):
 
     @property
     def hue(self) -> float:
-        hue: float = self.__hsv[0]
-        return hue
+        pass
 
     @hue.setter
     def hue(self, hue: float) -> None:
-        self.__hsv[0] = hue
+        pass
 
     @property
     def saturation(self) -> float:
-        saturation: float = self.__hsv[1]
-        return saturation
+        pass
 
     @saturation.setter
     def saturation(self, saturation: float) -> None:
-        self.__hsv[1] = saturation
+        pass
 
     @property
     def value(self) -> float:
-        value: float = self.__hsv[2]
-        return value
+        pass
 
     @value.setter
     def value(self, value: float) -> None:
-        self.__hsv[2] = value
+        pass
 
     @property
     def h(self) -> float:
-        hue: float = self.__hsv[0]
-        return hue
+        pass
 
     @h.setter
     def h(self, hue: float) -> None:
-        self.__hsv[0] = hue
+        pass
 
     @property
     def s(self) -> float:
-        saturation: float = self.__hsv[1]
-        return saturation
+        pass
 
     @s.setter
     def s(self, saturation: float) -> None:
-        self.__hsv[1] = saturation
+        pass
 
     @property
     def v(self) -> float:
-        value: float = self.__hsv[2]
-        return value
+        pass
 
     @v.setter
     def v(self, value: float) -> None:
-        self.__hsv[2] = value
+        pass
 
     @property
     def _internal_space(self) -> npt.NDArray:
-        return self.__hsv
+        pass
 
     @property
     def _internal_value(self) -> ManimColorInternal:
@@ -1180,13 +1146,7 @@ class HSV(ManimColor):
         ManimColorInternal
             Internal color representation.
         """
-        return np.array(
-            [
-                *colorsys.hsv_to_rgb(self.__hsv[0], self.__hsv[1], self.__hsv[2]),
-                self.__alpha,
-            ],
-            dtype=ManimColorDType,
-        )
+        pass
 
     @_internal_value.setter
     def _internal_value(self, value: ManimColorInternal) -> None:
@@ -1202,13 +1162,7 @@ class HSV(ManimColor):
         TypeError
             If an invalid array is passed.
         """
-        if not isinstance(value, np.ndarray):
-            raise TypeError("Value must be a NumPy array.")
-        if value.shape[0] != 4:
-            raise TypeError("Array must have exactly 4 values.")
-        tmp = colorsys.rgb_to_hsv(value[0], value[1], value[2])
-        self.__hsv = np.array(tmp)
-        self.__alpha = value[3]
+        pass
 
 
 ParsableManimColor: TypeAlias = (
@@ -1361,7 +1315,7 @@ def hex_to_rgb(hex_code: str) -> FloatRGB:
     RGB_Array_Float
         An RGB array representing the color.
     """
-    return ManimColor(hex_code).to_rgb()
+    pass
 
 
 def invert_color(color: ManimColorT) -> ManimColorT:
@@ -1378,7 +1332,7 @@ def invert_color(color: ManimColorT) -> ManimColorT:
     ManimColor
         The linearly inverted :class:`ManimColor`.
     """
-    return color.invert()
+    pass
 
 
 def color_gradient(
@@ -1457,9 +1411,7 @@ def average_color(*colors: ParsableManimColor) -> ManimColor:
     ManimColor
         The average color of the input.
     """
-    rgbs = np.array([color_to_rgb(color) for color in colors])
-    mean_rgb = np.apply_along_axis(np.mean, 0, rgbs)
-    return rgb_to_color(mean_rgb)
+    pass
 
 
 def random_bright_color() -> ManimColor:
@@ -1473,9 +1425,7 @@ def random_bright_color() -> ManimColor:
     ManimColor
         A random bright :class:`ManimColor`.
     """
-    curr_rgb = color_to_rgb(random_color())
-    new_rgb = 0.5 * (curr_rgb + np.ones(3))
-    return ManimColor(new_rgb)
+    pass
 
 
 def random_color() -> ManimColor:
@@ -1486,7 +1436,7 @@ def random_color() -> ManimColor:
     ManimColor
         A random :class:`ManimColor`.
     """
-    return RandomColorGenerator._random_color()
+    pass
 
 
 class RandomColorGenerator:
@@ -1596,9 +1546,7 @@ class RandomColorGenerator:
             A randomly selected color from the configured color list of
             the singleton instance.
         """
-        if cls._singleton is None:
-            cls._singleton = cls()
-        return cls._singleton.next()
+        pass
 
 
 def get_shaded_rgb(

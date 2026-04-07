@@ -38,13 +38,7 @@ def get_mobject_class() -> type:
         >>> get_mobject_class().__name__ in ['Mobject', 'OpenGLMobject']
         True
     """
-    if config.renderer == RendererType.CAIRO:
-        return Mobject
-    if config.renderer == RendererType.OPENGL:
-        return OpenGLMobject
-    raise NotImplementedError(
-        "Base mobjects are not implemented for the active renderer."
-    )
+    pass
 
 
 def get_vectorized_mobject_class() -> type:
@@ -98,10 +92,4 @@ def get_point_mobject_class() -> type:
         >>> get_point_mobject_class().__name__ in ['PMobject', 'OpenGLPMobject']
         True
     """
-    if config.renderer == RendererType.CAIRO:
-        return PMobject
-    if config.renderer == RendererType.OPENGL:
-        return OpenGLPMobject
-    raise NotImplementedError(
-        "Point cloud mobjects are not implemented for the active renderer."
-    )
+    pass

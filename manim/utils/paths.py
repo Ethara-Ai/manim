@@ -142,15 +142,7 @@ def path_along_circles(
     def path(
         start_points: Point3D_Array, end_points: Point3D_Array, alpha: float
     ) -> Point3D_Array:
-        detransformed_end_points = circles_centers + np.dot(
-            end_points - circles_centers, rotation_matrix(-arc_angle, unit_axis).T
-        )
-        rot_matrix = rotation_matrix(alpha * arc_angle, unit_axis)
-        return circles_centers + np.dot(
-            interpolate(start_points, detransformed_end_points, alpha)
-            - circles_centers,
-            rot_matrix.T,
-        )
+        pass
 
     return path
 
@@ -205,21 +197,7 @@ def path_along_arc(arc_angle: float, axis: Vector3DLike = OUT) -> PathFuncType:
                 self.wait()
 
     """
-    if abs(arc_angle) < STRAIGHT_PATH_THRESHOLD:
-        return straight_path()
-    unit_axis = normalize(axis, fall_back=OUT)
-
-    def path(
-        start_points: Point3D_Array, end_points: Point3D_Array, alpha: float
-    ) -> Point3D_Array:
-        vects = end_points - start_points
-        centers = start_points + 0.5 * vects
-        if arc_angle != np.pi:
-            centers += np.cross(unit_axis, vects / 2.0) / np.tan(arc_angle / 2)
-        rot_matrix = rotation_matrix(alpha * arc_angle, unit_axis)
-        return centers + np.dot(start_points - centers, rot_matrix.T)
-
-    return path
+    pass
 
 
 def clockwise_path() -> PathFuncType:
@@ -265,7 +243,7 @@ def clockwise_path() -> PathFuncType:
                 self.wait()
 
     """
-    return path_along_arc(-np.pi)
+    pass
 
 
 def counterclockwise_path() -> PathFuncType:
@@ -311,7 +289,7 @@ def counterclockwise_path() -> PathFuncType:
                 self.wait()
 
     """
-    return path_along_arc(np.pi)
+    pass
 
 
 def spiral_path(angle: float, axis: Vector3DLike = OUT) -> PathFuncType:
@@ -371,7 +349,6 @@ def spiral_path(angle: float, axis: Vector3DLike = OUT) -> PathFuncType:
     def path(
         start_points: Point3D_Array, end_points: Point3D_Array, alpha: float
     ) -> Point3D_Array:
-        rot_matrix = rotation_matrix((alpha - 1) * angle, unit_axis)
-        return start_points + alpha * np.dot(end_points - start_points, rot_matrix.T)
+        pass
 
     return path

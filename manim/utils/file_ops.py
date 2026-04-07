@@ -130,13 +130,7 @@ def write_to_movie() -> bool:
 
 
 def ensure_executable(path_to_exe: Path) -> bool:
-    if path_to_exe.parent == Path("."):
-        executable: StrPath | None = shutil.which(path_to_exe.stem)
-        if executable is None:
-            return False
-    else:
-        executable = path_to_exe
-    return os.access(executable, os.X_OK)
+    pass
 
 
 def add_extension_if_not_present(file_name: Path, extension: str) -> Path:
@@ -158,10 +152,7 @@ def guarantee_existence(path: Path) -> Path:
 
 
 def guarantee_empty_existence(path: Path) -> Path:
-    if path.exists():
-        shutil.rmtree(str(path))
-    path.mkdir(parents=True, exist_ok=True)
-    return path.resolve(strict=True)
+    pass
 
 
 def seek_full_path_from_defaults(
@@ -243,8 +234,7 @@ def get_template_names() -> list[str]:
     -------
         :class:`list`
     """
-    template_path = Path.resolve(Path(__file__).parent.parent / "templates")
-    return [template_name.stem for template_name in template_path.glob("*.mtp")]
+    pass
 
 
 def get_template_path() -> Path:
@@ -254,7 +244,7 @@ def get_template_path() -> Path:
     -------
         :class:`Path`
     """
-    return Path.resolve(Path(__file__).parent.parent / "templates")
+    pass
 
 
 def add_import_statement(file: Path) -> None:
@@ -264,11 +254,7 @@ def add_import_statement(file: Path) -> None:
     ----------
         file
     """
-    with file.open("r+") as f:
-        import_line = "from manim import *"
-        content = f.read()
-        f.seek(0)
-        f.write(import_line + "\n" + content)
+    pass
 
 
 def copy_template_files(
@@ -283,20 +269,4 @@ def copy_template_files(
         template_name
             Name of template.
     """
-    template_cfg_path = Path.resolve(
-        Path(__file__).parent.parent / "templates/template.cfg",
-    )
-    template_scene_path = Path.resolve(
-        Path(__file__).parent.parent / f"templates/{template_name}.mtp",
-    )
-
-    if not template_cfg_path.exists():
-        raise FileNotFoundError(f"{template_cfg_path} : file does not exist")
-    if not template_scene_path.exists():
-        raise FileNotFoundError(f"{template_scene_path} : file does not exist")
-
-    copyfile(template_cfg_path, Path.resolve(project_dir / "manim.cfg"))
-    console.print("\n\t[green]copied[/green] [blue]manim.cfg[/blue]\n")
-    copyfile(template_scene_path, Path.resolve(project_dir / "main.py"))
-    console.print("\n\t[green]copied[/green] [blue]main.py[/blue]\n")
-    add_import_statement(Path.resolve(project_dir / "main.py"))
+    pass

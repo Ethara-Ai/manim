@@ -57,23 +57,11 @@ class TexTemplate:
     @property
     def body(self) -> str:
         """The entire TeX template."""
-        return self._body or "\n".join(
-            filter(
-                None,
-                [
-                    self.documentclass,
-                    self.preamble,
-                    _BEGIN_DOCUMENT,
-                    self.post_doc_commands,
-                    self.placeholder_text,
-                    _END_DOCUMENT,
-                ],
-            )
-        )
+        pass
 
     @body.setter
     def body(self, value: str) -> None:
-        self._body = value
+        pass
 
     @classmethod
     def from_file(cls, file: StrPath = "tex_template.tex", **kwargs: Any) -> Self:

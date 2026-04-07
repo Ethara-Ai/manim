@@ -43,7 +43,7 @@ class ClickArgs(Namespace):
             setattr(self, name, args[name])
 
     def _get_kwargs(self) -> list[tuple[str, Any]]:
-        return list(self.__dict__.items())
+        pass
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, ClickArgs):

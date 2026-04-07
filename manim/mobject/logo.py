@@ -217,11 +217,7 @@ class ManimBanner(VGroup):
         :class:`~.AnimationGroup`
             An animation to be used in a :meth:`.Scene.play` call.
         """
-        return AnimationGroup(
-            SpiralIn(self.shapes, run_time=run_time),
-            FadeIn(self.M, run_time=run_time / 2),
-            lag_ratio=0.1,
-        )
+        pass
 
     def expand(self, run_time: float = 1.5, direction: str = "center") -> Succession:
         """An animation that expands Manim's logo into its banner.
@@ -265,73 +261,4 @@ class ManimBanner(VGroup):
                     )
 
         """
-        if direction not in ["left", "right", "center"]:
-            raise ValueError("direction must be 'left', 'right' or 'center'.")
-
-        m_shape_offset = 6.25 * self.scale_factor
-        shape_sliding_overshoot = self.scale_factor * 0.8
-        m_anim_buff = 0.06
-        self.anim.next_to(self.M, buff=m_anim_buff).align_to(self.M, cst.DOWN)
-        self.anim.set_opacity(0)
-        self.shapes.save_state()
-        m_clone = self.anim[-1].copy()
-        self.add(m_clone)
-        m_clone.move_to(self.shapes)
-
-        self.M.save_state()
-        left_group = VGroup(self.M, self.anim, m_clone)
-
-        def shift(vector: Vector3D) -> None:
-            self.shapes.restore()
-            left_group.align_to(self.M.saved_state, cst.LEFT)
-            if direction == "right":
-                self.shapes.shift(vector)
-            elif direction == "center":
-                self.shapes.shift(vector / 2)
-                left_group.shift(-vector / 2)
-            elif direction == "left":
-                left_group.shift(-vector)
-
-        def slide_and_uncover(mob: Mobject, alpha: float) -> None:
-            shift(alpha * (m_shape_offset + shape_sliding_overshoot) * cst.RIGHT)
-
-            # Add letters when they are covered
-            for letter in mob.anim:
-                if mob.square.get_center()[0] > letter.get_center()[0]:
-                    letter.set_opacity(1)
-                    self.add_to_back(letter)
-
-            # Finish animation
-            if alpha == 1:
-                self.remove(*[self.anim])
-                self.add_to_back(self.anim)
-                mob.shapes.set_z_index(0)
-                mob.shapes.save_state()
-                mob.M.save_state()
-
-        def slide_back(mob: Mobject, alpha: float) -> None:
-            if alpha == 0:
-                m_clone.set_opacity(1)
-                m_clone.move_to(mob.anim[-1])
-                mob.anim.set_opacity(1)
-
-            shift(alpha * shape_sliding_overshoot * cst.LEFT)
-
-            if alpha == 1:
-                mob.remove(m_clone)
-                mob.add_to_back(mob.shapes)
-
-        return Succession(
-            UpdateFromAlphaFunc(
-                self,
-                slide_and_uncover,
-                run_time=run_time * 2 / 3,
-                rate_func=ease_in_out_cubic,
-            ),
-            UpdateFromAlphaFunc(
-                self,
-                slide_back,
-                run_time=run_time * 1 / 3,
-                rate_func=smooth,
-            ),
-        )
+        pass

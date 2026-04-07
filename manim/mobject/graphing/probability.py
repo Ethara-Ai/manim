@@ -77,23 +77,13 @@ class SampleSpace(Rectangle):
         self, title: str = "Sample space", buff: float = MED_SMALL_BUFF
     ) -> None:
         # TODO, should this really exist in SampleSpaceScene
-        title_mob = Tex(title)
-        if title_mob.width > self.width:
-            title_mob.width = self.width
-        title_mob.next_to(self, UP, buff=buff)
-        self.title = title_mob
-        self.add(title_mob)
+        pass
 
     def add_label(self, label: str) -> None:
-        self.label = label
+        pass
 
     def complete_p_list(self, p_list: float | Iterable[float]) -> list[float]:
-        p_list_tuplified: tuple[float] = tuplify(p_list)
-        new_p_list = list(p_list_tuplified)
-        remainder = 1.0 - sum(new_p_list)
-        if abs(remainder) > EPSILON:
-            new_p_list.append(remainder)
-        return new_p_list
+        pass
 
     def get_division_along_dimension(
         self,
@@ -102,20 +92,7 @@ class SampleSpace(Rectangle):
         colors: Sequence[ParsableManimColor],
         vect: Vector3D,
     ) -> VGroup:
-        p_list_complete = self.complete_p_list(p_list)
-        colors_in_gradient = color_gradient(colors, len(p_list_complete))
-
-        last_point = self.get_edge_center(-vect)
-        parts = VGroup()
-        for factor, color in zip(p_list_complete, colors_in_gradient, strict=True):
-            part = SampleSpace()
-            part.set_fill(color, 1)
-            part.replace(self, stretch=True)
-            part.stretch(factor, dim)
-            part.move_to(last_point, -vect)
-            last_point = part.get_edge_center(vect)
-            parts.add(part)
-        return parts
+        pass
 
     def get_horizontal_division(
         self,
@@ -123,7 +100,7 @@ class SampleSpace(Rectangle):
         colors: Sequence[ParsableManimColor] = [GREEN_E, BLUE_E],
         vect: Vector3D = DOWN,
     ) -> VGroup:
-        return self.get_division_along_dimension(p_list, 1, colors, vect)
+        pass
 
     def get_vertical_division(
         self,
@@ -131,15 +108,13 @@ class SampleSpace(Rectangle):
         colors: Sequence[ParsableManimColor] = [MAROON_B, YELLOW],
         vect: Vector3D = RIGHT,
     ) -> VGroup:
-        return self.get_division_along_dimension(p_list, 0, colors, vect)
+        pass
 
     def divide_horizontally(self, *args: Any, **kwargs: Any) -> None:
-        self.horizontal_parts = self.get_horizontal_division(*args, **kwargs)
-        self.add(self.horizontal_parts)
+        pass
 
     def divide_vertically(self, *args: Any, **kwargs: Any) -> None:
-        self.vertical_parts = self.get_vertical_division(*args, **kwargs)
-        self.add(self.vertical_parts)
+        pass
 
     def get_subdivision_braces_and_labels(
         self,
@@ -149,28 +124,7 @@ class SampleSpace(Rectangle):
         buff: float = SMALL_BUFF,
         min_num_quads: int = 1,
     ) -> VGroup:
-        label_mobs = VGroup()
-        braces = VGroup()
-        for label, part in zip(labels, parts, strict=False):
-            brace = Brace(part, direction, min_num_quads=min_num_quads, buff=buff)
-            if isinstance(label, (VMobject, OpenGLVMobject)):
-                label_mob = label
-            else:
-                label_mob = MathTex(label)
-                label_mob.scale(self.default_label_scale_val)
-            label_mob.next_to(brace, direction, buff)
-
-            braces.add(brace)
-            assert isinstance(label_mob, VMobject)
-            label_mobs.add(label_mob)
-        parts.braces = braces  # type: ignore[attr-defined]
-        parts.labels = label_mobs  # type: ignore[attr-defined]
-        parts.label_kwargs = {  # type: ignore[attr-defined]
-            "labels": label_mobs.copy(),
-            "direction": direction,
-            "buff": buff,
-        }
-        return VGroup(parts.braces, parts.labels)
+        pass
 
     def get_side_braces_and_labels(
         self,
@@ -178,34 +132,20 @@ class SampleSpace(Rectangle):
         direction: Vector3D = LEFT,
         **kwargs: Any,
     ) -> VGroup:
-        assert hasattr(self, "horizontal_parts")
-        parts = self.horizontal_parts
-        return self.get_subdivision_braces_and_labels(
-            parts, labels, direction, **kwargs
-        )
+        pass
 
     def get_top_braces_and_labels(
         self, labels: list[str | VMobject | OpenGLVMobject], **kwargs: Any
     ) -> VGroup:
-        assert hasattr(self, "vertical_parts")
-        parts = self.vertical_parts
-        return self.get_subdivision_braces_and_labels(parts, labels, UP, **kwargs)
+        pass
 
     def get_bottom_braces_and_labels(
         self, labels: list[str | VMobject | OpenGLVMobject], **kwargs: Any
     ) -> VGroup:
-        assert hasattr(self, "vertical_parts")
-        parts = self.vertical_parts
-        return self.get_subdivision_braces_and_labels(parts, labels, DOWN, **kwargs)
+        pass
 
     def add_braces_and_labels(self) -> None:
-        for attr in "horizontal_parts", "vertical_parts":
-            if not hasattr(self, attr):
-                continue
-            parts = getattr(self, attr)
-            for subattr in "braces", "labels":
-                if hasattr(parts, subattr):
-                    self.add(getattr(parts, subattr))
+        pass
 
     def __getitem__(self, index: int) -> VMobject:
         if hasattr(self, "horizontal_parts"):
@@ -462,22 +402,7 @@ class BarChart(Axes):
 
                     self.add(chart, c_bar_lbls)
         """
-        bar_labels = VGroup()
-        for bar, value in zip(self.bars, self.values, strict=False):
-            bar_lbl: MathTex = label_constructor(str(value))
-
-            if color is None:
-                bar_lbl.set_color(bar.get_fill_color())
-            else:
-                bar_lbl.set_color(color)
-
-            bar_lbl.font_size = font_size
-
-            pos = UP if (value >= 0) else DOWN
-            bar_lbl.next_to(bar, pos, buff=buff)
-            bar_labels.add(bar_lbl)
-
-        return bar_labels
+        pass
 
     def change_bar_values(
         self, values: Iterable[float], update_colors: bool = True
@@ -511,40 +436,4 @@ class BarChart(Axes):
                     chart.change_bar_values(list(reversed(values)))
                     self.add(chart.get_bar_labels(font_size=24))
         """
-        for i, (bar, value) in enumerate(zip(self.bars, values, strict=False)):
-            chart_val = self.values[i]
-
-            if chart_val > 0:
-                bar_lim = bar.get_bottom()
-                aligned_edge = DOWN
-            else:
-                bar_lim = bar.get_top()
-                aligned_edge = UP
-
-            # check if the bar has height
-            if chart_val != 0:
-                quotient = value / chart_val
-                if quotient < 0:
-                    aligned_edge = UP if chart_val > 0 else DOWN
-
-                    # if the bar is already positive, then we now want to move it
-                    # so that it is negative. So, we move the top edge of the bar
-                    # to the location of the previous bottom
-
-                    # if already negative, then we move the bottom edge of the bar
-                    # to the location of the previous top
-
-                bar.stretch_to_fit_height(abs(quotient) * bar.height)
-
-            else:
-                # create a new bar since the current one has a height of zero (doesn't exist)
-                temp_bar = self._create_bar(i, value)
-                self.bars.remove(bar)
-                self.bars.insert(i, temp_bar)
-
-            bar.move_to(bar_lim, aligned_edge)
-
-        if update_colors:
-            self._update_colors()
-
-        self.values[: len(list(values))] = values
+        pass

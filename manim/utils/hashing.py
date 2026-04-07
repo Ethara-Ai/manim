@@ -70,18 +70,7 @@ class _Memoizer:
         is_method
             Whether the function passed is a method, by default False.
         """
-
-        def layer(func: Callable[[Any], Any]) -> Callable:
-            # NOTE : There is probably a better way to separate both case when func is
-            # a method or a function.
-            if is_method:
-                return lambda self, obj: cls._handle_already_processed(
-                    obj,
-                    default_function=lambda obj: func(self, obj),
-                )
-            return lambda obj: cls._handle_already_processed(obj, default_function=func)
-
-        return layer
+        pass
 
     @classmethod
     def check_already_processed(cls: type[_Memoizer], obj: Any) -> Any:
@@ -196,43 +185,7 @@ class _CustomEncoder(json.JSONEncoder):
             Python object that JSON encoder will recognize
 
         """
-        if not (isinstance(obj, ModuleType)) and isinstance(
-            obj,
-            (MethodType, FunctionType),
-        ):
-            cvars = inspect.getclosurevars(obj)
-            cvardict = {**copy.copy(cvars.globals), **copy.copy(cvars.nonlocals)}
-            for i in list(cvardict):
-                # NOTE : All module types objects are removed, because otherwise it
-                # throws ValueError: Circular reference detected if not. TODO
-                if isinstance(cvardict[i], ModuleType):
-                    del cvardict[i]
-            try:
-                code = inspect.getsource(obj)
-            except (OSError, TypeError):
-                # This happens when rendering videos included in the documentation
-                # within doctests and should be replaced by a solution avoiding
-                # hash collision (due to the same, empty, code strings) at some point.
-                # See https://github.com/ManimCommunity/manim/pull/402.
-                code = ""
-            return self._cleaned_iterable({"code": code, "nonlocals": cvardict})
-        elif isinstance(obj, np.ndarray):
-            if obj.size > 1000:
-                obj = np.resize(obj, (100, 100))
-                return f"TRUNCATED ARRAY: {repr(obj)}"
-            # We return the repr and not a list to avoid the JSONEncoder to iterate over it.
-            return repr(obj)
-        elif hasattr(obj, "__dict__"):
-            temp = obj.__dict__
-            # MappingProxy is scene-caching nightmare. It contains all of the object methods and attributes. We skip it as the mechanism will at some point process the object, but instantiated.
-            # Indeed, there is certainly no case where scene-caching will receive only a non instancied object, as this is never used in the library or encouraged to be used user-side.
-            if isinstance(temp, MappingProxyType):
-                return "MappingProxy"
-            return self._cleaned_iterable(temp)
-        elif isinstance(obj, np.uint8):
-            return int(obj)
-        # Serialize it with only the type of the object. You can change this to whatever string when debugging the serialization process.
-        return str(type(obj))
+        pass
 
     @overload
     def _cleaned_iterable(self, iterable: Sequence[Any]) -> list[Any]: ...

@@ -30,10 +30,7 @@ if TYPE_CHECKING:
 def get_3d_vmob_gradient_start_and_end_points(
     vmob: VMobject,
 ) -> tuple[Point3D, Point3D]:
-    return (
-        get_3d_vmob_start_corner(vmob),
-        get_3d_vmob_end_corner(vmob),
-    )
+    pass
 
 
 def get_3d_vmob_start_corner_index(vmob: VMobject) -> Literal[0]:

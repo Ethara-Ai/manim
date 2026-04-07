@@ -100,15 +100,7 @@ def remove_invisible_chars(mobject: VMobject) -> VMobject:
     :class:`~.SVGMobject`
         The SVGMobject without unwanted invisible characters.
     """
-    mobject_without_dots = VGroup()
-    if isinstance(mobject[0], VGroup):
-        for submob in mobject:
-            mobject_without_dots.add(
-                VGroup(k for k in submob if not isinstance(k, Dot))
-            )
-    else:
-        mobject_without_dots.add(*(k for k in mobject if not isinstance(k, Dot)))
-    return mobject_without_dots
+    pass
 
 
 class Paragraph(VGroup):
@@ -238,17 +230,11 @@ class Paragraph(VGroup):
         line_no
             Defines the line number for which we want to set given alignment.
         """
-        self._change_alignment_for_a_line(alignment, line_no)
-        return self
+        pass
 
     def _set_all_lines_to_initial_positions(self) -> Paragraph:
         """Set all lines to their initial positions."""
-        self.lines_alignments = [None] * len(self.lines_chars)
-        for line_no in range(len(self.lines_chars)):
-            self[line_no].move_to(
-                self.get_center() + self.lines_initial_positions[line_no],
-            )
-        return self
+        pass
 
     def _set_line_to_initial_position(self, line_no: int) -> Paragraph:
         """Function to set one line to initial positions.
@@ -258,9 +244,7 @@ class Paragraph(VGroup):
         line_no
             Defines the line number for which we want to set given alignment.
         """
-        self.lines_alignments[line_no] = None
-        self[line_no].move_to(self.get_center() + self.lines_initial_positions[line_no])
-        return self
+        pass
 
     def _change_alignment_for_a_line(self, alignment: str, line_no: int) -> None:
         """Function to change one line's alignment to a specific value.
@@ -598,22 +582,12 @@ class Text(SVGMobject):
 
     @property
     def font_size(self) -> float:
-        return (
-            self.height
-            / self.initial_height
-            / TEXT_MOB_SCALE_FACTOR
-            * 2.4
-            * self._font_size
-            / DEFAULT_FONT_SIZE
-        )
+        pass
 
     @font_size.setter
     def font_size(self, font_val: float) -> None:
         # TODO: use pango's font size scaling.
-        if font_val <= 0:
-            raise ValueError("font_size must be greater than 0.")
-        else:
-            self.scale(font_val / self.font_size)
+        pass
 
     def _gen_chars(self) -> VGroup:
         chars = self.get_group_class()()
@@ -1308,22 +1282,12 @@ class MarkupText(SVGMobject):
 
     @property
     def font_size(self) -> float:
-        return (
-            self.height
-            / self.initial_height
-            / TEXT_MOB_SCALE_FACTOR
-            * 2.4
-            * self._font_size
-            / DEFAULT_FONT_SIZE
-        )
+        pass
 
     @font_size.setter
     def font_size(self, font_val: float) -> None:
         # TODO: use pango's font size scaling.
-        if font_val <= 0:
-            raise ValueError("font_size must be greater than 0.")
-        else:
-            self.scale(font_val / self.font_size)
+        pass
 
     def _text2hash(self, color: ParsableManimColor) -> str:
         """Generates ``sha256`` hash for file name."""
@@ -1522,25 +1486,4 @@ def register_font(font_file: str | Path) -> Iterator[None]:
         This method is available for macOS for ``ManimPango>=v0.2.3``. Using this
         method with previous releases will raise an :class:`AttributeError` on macOS.
     """
-    input_folder = Path(config.input_file).parent.resolve()
-    possible_paths = [
-        Path(font_file),
-        input_folder / "assets/fonts" / font_file,
-        input_folder / "fonts" / font_file,
-        input_folder / font_file,
-    ]
-    for path in possible_paths:
-        path = path.resolve()
-        if path.exists():
-            file_path = path
-            logger.debug("Found file at %s", file_path.absolute())
-            break
-    else:
-        error = f"Can't find {font_file}. Checked paths: {possible_paths}"
-        raise FileNotFoundError(error)
-
-    try:
-        assert manimpango.register_font(str(file_path))
-        yield
-    finally:
-        manimpango.unregister_font(str(file_path))
+    pass

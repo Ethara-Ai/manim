@@ -125,14 +125,12 @@ class SkipManimNode(nodes.Admonition, nodes.Element):
 
 def visit(self: SkipManimNode, node: nodes.Element, name: str = "") -> None:
     # TODO: Parent classes don't have a visit_admonition() method.
-    self.visit_admonition(node, name)  # type: ignore[attr-defined]
-    if not isinstance(node[0], nodes.title):
-        node.insert(0, nodes.title("skip-manim", "Example Placeholder"))
+    pass
 
 
 def depart(self: SkipManimNode, node: nodes.Element) -> None:
     # TODO: Parent classes don't have a depart_admonition() method.
-    self.depart_admonition(node)  # type: ignore[attr-defined]
+    pass
 
 
 def process_name_list(option_input: str, reference_type: str) -> list[str]:
@@ -365,37 +363,11 @@ def _write_rendering_stats(scene_name: str, run_time: float, file_name: str) -> 
 
 
 def _log_rendering_times(*args: tuple[Any]) -> None:
-    if rendering_times_file_path.exists():
-        with rendering_times_file_path.open() as file:
-            data = list(csv.reader(file))
-        if len(data) == 0:
-            sys.exit()
-
-        print("\nRendering Summary\n-----------------\n")
-
-        # filter out empty lists caused by csv reader
-        data = [row for row in data if row]
-
-        max_file_length = max(len(row[0]) for row in data)
-        for key, group_iter in it.groupby(data, key=lambda row: row[0]):
-            key = key.ljust(max_file_length + 1, ".")
-            group = list(group_iter)
-            if len(group) == 1:
-                row = group[0]
-                print(f"{key}{row[2].rjust(7, '.')}s {row[1]}")
-                continue
-            time_sum = sum(float(row[2]) for row in group)
-            print(
-                f"{key}{f'{time_sum:.3f}'.rjust(7, '.')}s  => {len(group)} EXAMPLES",
-            )
-            for row in group:
-                print(f"{' ' * max_file_length} {row[2].rjust(7)}s {row[1]}")
-        print("")
+    pass
 
 
 def _delete_rendering_times(*args: tuple[Any]) -> None:
-    if rendering_times_file_path.exists():
-        rendering_times_file_path.unlink()
+    pass
 
 
 def setup(app: Sphinx) -> SetupMetadata:

@@ -133,7 +133,7 @@ class RerunSceneHandler(FileSystemEventHandler):
         self.queue = queue
 
     def on_modified(self, event: DirModifiedEvent | FileModifiedEvent) -> None:
-        self.queue.put(SceneInteractRerun("file"))
+        pass
 
 
 class Scene:
@@ -225,7 +225,7 @@ class Scene:
 
     @property
     def camera(self) -> Camera | OpenGLCamera:
-        return self.renderer.camera
+        pass
 
     @property
     def time(self) -> float:
@@ -366,7 +366,7 @@ class Scene:
         list
             List of attributes of the passed identifiers.
         """
-        return [getattr(self, key) for key in keys]
+        pass
 
     def update_mobjects(self, dt: float) -> None:
         """
@@ -442,15 +442,7 @@ class Scene:
         list
             List of top level mobjects.
         """
-        # Return only those which are not in the family
-        # of another mobject from the scene
-        families = [m.get_family() for m in self.mobjects]
-
-        def is_top_level(mobject: Mobject) -> bool:
-            num_families = sum((mobject in family) for family in families)
-            return num_families == 1
-
-        return list(filter(is_top_level, self.mobjects))
+        pass
 
     def get_mobject_family_members(self) -> list[Mobject]:
         """
@@ -558,7 +550,7 @@ class Scene:
             )
 
             def lambda_function(mesh: Object3D) -> bool:
-                return mesh not in set(meshes_to_remove)
+                pass
 
             self.meshes = list(
                 filter(lambda_function, self.meshes),
@@ -773,9 +765,7 @@ class Scene:
         Scene
             The Scene, with the foreground mobjects added.
         """
-        self.foreground_mobjects = list_update(self.foreground_mobjects, mobjects)
-        self.add(*mobjects)
-        return self
+        pass
 
     def add_foreground_mobject(self, mobject: Mobject) -> Scene:
         """
@@ -792,7 +782,7 @@ class Scene:
         Scene
             The Scene, with the foreground mobject added.
         """
-        return self.add_foreground_mobjects(mobject)
+        pass
 
     def remove_foreground_mobjects(self, *to_remove: Mobject) -> Scene:
         """
@@ -809,8 +799,7 @@ class Scene:
         Scene
             The Scene, with the foreground mobjects removed.
         """
-        self.restructure_mobjects(to_remove, "foreground_mobjects")
-        return self
+        pass
 
     def remove_foreground_mobject(self, mobject: Mobject) -> Scene:
         """
@@ -827,7 +816,7 @@ class Scene:
         Scene
             The Scene, with the foreground mobject removed.
         """
-        return self.remove_foreground_mobjects(mobject)
+        pass
 
     def bring_to_front(self, *mobjects: Mobject) -> Scene:
         """
@@ -845,8 +834,7 @@ class Scene:
             The Scene, with the mobjects brought to the front
             of the scene.
         """
-        self.add(*mobjects)
-        return self
+        pass
 
     def bring_to_back(self, *mobjects: Mobject) -> Scene:
         """
@@ -864,9 +852,7 @@ class Scene:
             The Scene, with the mobjects pushed to the back
             of the scene.
         """
-        self.remove(*mobjects)
-        self.mobjects = list(mobjects) + self.mobjects
-        return self
+        pass
 
     def clear(self) -> Self:
         """
@@ -1257,8 +1243,7 @@ class Scene:
         --------
         :meth:`.wait`, :class:`.Wait`
         """
-        duration = self.validate_run_time(duration, self.pause, "duration")
-        self.wait(duration=duration, frozen_frame=True)
+        pass
 
     def wait_until(
         self, stop_condition: Callable[[], bool], max_time: float = 60
@@ -1384,305 +1369,22 @@ class Scene:
         self.time_progression.close()
 
     def check_interactive_embed_is_valid(self) -> bool:
-        assert isinstance(self.renderer, OpenGLRenderer)
-        if config["force_window"]:
-            return True
-        if self.skip_animation_preview:
-            logger.warning(
-                "Disabling interactive embed as 'skip_animation_preview' is enabled",
-            )
-            return False
-        elif config["write_to_movie"]:
-            logger.warning("Disabling interactive embed as 'write_to_movie' is enabled")
-            return False
-        elif config["format"]:
-            logger.warning(
-                "Disabling interactive embed as '--format' is set as "
-                + config["format"],
-            )
-            return False
-        elif not self.renderer.window:
-            logger.warning("Disabling interactive embed as no window was created")
-            return False
-        elif config.dry_run:
-            logger.warning("Disabling interactive embed as dry_run is enabled")
-            return False
-        return True
+        pass
 
     def interactive_embed(self) -> None:
         """Like embed(), but allows for screen interaction."""
-        assert isinstance(self.camera, OpenGLCamera)
-        assert isinstance(self.renderer, OpenGLRenderer)
-        if not self.check_interactive_embed_is_valid():
-            return
-        self.interactive_mode = True
-        from IPython.terminal.embed import InteractiveShellEmbed
-
-        def ipython(shell: InteractiveShellEmbed, namespace: dict[str, Any]) -> None:
-            import manim.opengl
-
-            def load_module_into_namespace(
-                module: Any, namespace: dict[str, Any]
-            ) -> None:
-                for name in dir(module):
-                    namespace[name] = getattr(module, name)
-
-            load_module_into_namespace(manim, namespace)
-            load_module_into_namespace(manim.opengl, namespace)
-
-            def embedded_rerun(*args: Any, **kwargs: Any) -> None:
-                self.queue.put(SceneInteractRerun("keyboard"))
-                shell.exiter()
-
-            namespace["rerun"] = embedded_rerun
-
-            shell(local_ns=namespace)
-            self.queue.put(SceneInteractContinue("keyboard"))
-
-        def get_embedded_method(method_name: str) -> Callable[..., None]:
-            method = getattr(self, method_name)
-
-            def embedded_method(*args: Any, **kwargs: Any) -> None:
-                self.queue.put(MethodWithArgs(method, args, kwargs))
-
-            return embedded_method
-
-        currentframe: FrameType = inspect.currentframe()  # type: ignore[assignment]
-        local_namespace = currentframe.f_back.f_locals  # type: ignore[union-attr]
-        for method in ("play", "wait", "add", "remove"):
-            embedded_method = get_embedded_method(method)
-            # Allow for calling scene methods without prepending 'self.'.
-            local_namespace[method] = embedded_method
-
-        from sqlite3 import connect
-
-        from IPython.core.getipython import get_ipython
-        from traitlets.config import Config
-
-        cfg = Config()
-        cfg.TerminalInteractiveShell.confirm_exit = False
-        if get_ipython() is None:
-            shell = InteractiveShellEmbed.instance(config=cfg)
-        else:
-            shell = InteractiveShellEmbed(config=cfg)
-        hist = get_ipython().history_manager
-        hist.db = connect(hist.hist_file, check_same_thread=False)
-
-        keyboard_thread = threading.Thread(
-            target=ipython,
-            args=(shell, local_namespace),
-        )
-        # run as daemon to kill thread when main thread exits
-        if not shell.pt_app:
-            keyboard_thread.daemon = True
-        keyboard_thread.start()
-
-        if self.dearpygui_imported and config["enable_gui"]:
-            if not dpg.is_dearpygui_running():
-                gui_thread = threading.Thread(
-                    target=self._configure_pygui,
-                    kwargs={"update": False},
-                )
-                gui_thread.start()
-            else:
-                self._configure_pygui(update=True)
-
-        self.camera.model_matrix = self.camera.default_model_matrix
-
-        self.interact(shell, keyboard_thread)
+        pass
 
     # from IPython.terminal.embed import InteractiveShellEmbed
 
     def interact(self, shell: Any, keyboard_thread: threading.Thread) -> None:
-        assert isinstance(self.renderer, OpenGLRenderer)
-        event_handler = RerunSceneHandler(self.queue)
-        file_observer = Observer()
-        file_observer.schedule(event_handler, config["input_file"], recursive=True)
-        file_observer.start()
-
-        self.quit_interaction = False
-        keyboard_thread_needs_join = shell.pt_app is not None
-        assert self.queue.qsize() == 0
-
-        last_time = time.time()
-        while not (
-            (self.renderer.window is not None and self.renderer.window.is_closing)
-            or self.quit_interaction
-        ):
-            if not self.queue.empty():
-                action = self.queue.get_nowait()
-                if isinstance(action, SceneInteractRerun):
-                    # Intentionally skip calling join() on the file thread to save time.
-                    if action.sender != "keyboard":
-                        if shell.pt_app:
-                            shell.pt_app.app.exit(exception=EOFError)
-                        file_observer.unschedule_all()
-                        raise RerunSceneException
-                    keyboard_thread.join()
-
-                    if "from_animation_number" in action.kwargs:
-                        config["from_animation_number"] = action.kwargs[
-                            "from_animation_number"
-                        ]
-                    # # TODO: This option only makes sense if interactive_embed() is run at the
-                    # # end of a scene by default.
-                    # if "upto_animation_number" in action.kwargs:
-                    #     config["upto_animation_number"] = action.kwargs[
-                    #         "upto_animation_number"
-                    #     ]
-
-                    keyboard_thread.join()
-                    file_observer.unschedule_all()
-                    raise RerunSceneException
-                elif isinstance(action, SceneInteractContinue):
-                    # Intentionally skip calling join() on the file thread to save time.
-                    if action.sender != "keyboard" and shell.pt_app:
-                        shell.pt_app.app.exit(exception=EOFError)
-                    keyboard_thread.join()
-                    # Remove exit_keyboard from the queue if necessary.
-                    while self.queue.qsize() > 0:
-                        self.queue.get()
-                    keyboard_thread_needs_join = False
-                    break
-                else:
-                    action.method(*action.args, **action.kwargs)
-            else:
-                self.renderer.animation_start_time = 0
-                dt = time.time() - last_time
-                last_time = time.time()
-                self.renderer.render(self, dt, self.moving_mobjects)
-                self.update_mobjects(dt)
-                self.update_meshes(dt)
-                self.update_self(dt)
-
-        # Join the keyboard thread if necessary.
-        if shell is not None and keyboard_thread_needs_join:
-            shell.pt_app.app.exit(exception=EOFError)
-            keyboard_thread.join()
-            # Remove exit_keyboard from the queue if necessary.
-            while self.queue.qsize() > 0:
-                self.queue.get()
-
-        file_observer.stop()
-        file_observer.join()
-
-        if self.dearpygui_imported and config["enable_gui"]:
-            dpg.stop_dearpygui()
-
-        if self.renderer.window is not None and self.renderer.window.is_closing:
-            self.renderer.window.destroy()
+        pass
 
     def embed(self) -> None:
-        assert isinstance(self.renderer, OpenGLRenderer)
-        if not config["preview"]:
-            logger.warning("Called embed() while no preview window is available.")
-            return
-        if config["write_to_movie"]:
-            logger.warning("embed() is skipped while writing to a file.")
-            return
-
-        self.renderer.animation_start_time = 0
-        self.renderer.render(self, -1, self.moving_mobjects)
-
-        # Configure IPython shell.
-        from IPython.terminal.embed import InteractiveShellEmbed
-
-        shell = InteractiveShellEmbed()
-
-        # Have the frame update after each command
-        shell.events.register(
-            "post_run_cell",
-            lambda *a, **kw: self.renderer.render(self, -1, self.moving_mobjects),
-        )
-
-        # Use the locals of the caller as the local namespace
-        # once embedded, and add a few custom shortcuts.
-        current_frame = inspect.currentframe()
-        assert isinstance(current_frame, FrameType)
-        local_ns = current_frame.f_back.f_locals  # type: ignore[union-attr]
-        # local_ns["touch"] = self.interact
-        for method in (
-            "play",
-            "wait",
-            "add",
-            "remove",
-            "interact",
-            # "clear",
-            # "save_state",
-            # "restore",
-        ):
-            local_ns[method] = getattr(self, method)
-        shell(local_ns=local_ns, stack_depth=2)
-
-        # End scene when exiting an embed.
-        raise Exception("Exiting scene.")
+        pass
 
     def _configure_pygui(self, update: bool = True) -> None:
-        if not self.dearpygui_imported:
-            raise RuntimeError("Attempted to use DearPyGUI when it isn't imported.")
-        if update:
-            dpg.delete_item(window)
-        else:
-            dpg.create_viewport()
-            dpg.setup_dearpygui()
-            dpg.show_viewport()
-
-        dpg.set_viewport_title(title=f"Manim Community v{__version__}")
-        dpg.set_viewport_width(1015)
-        dpg.set_viewport_height(540)
-
-        def rerun_callback(sender: Any, data: Any) -> None:
-            self.queue.put(SceneInteractRerun("gui"))
-
-        def continue_callback(sender: Any, data: Any) -> None:
-            self.queue.put(SceneInteractContinue("gui"))
-
-        def scene_selection_callback(sender: Any, data: Any) -> None:
-            config["scene_names"] = (dpg.get_value(sender),)
-            self.queue.put(SceneInteractRerun("gui"))
-
-        scene_classes = scene_classes_from_file(
-            Path(config["input_file"]), full_list=True
-        )  # type: ignore[call-overload]
-        scene_names = [scene_class.__name__ for scene_class in scene_classes]
-
-        with dpg.window(
-            id=window,
-            label="Manim GUI",
-            pos=[config["gui_location"][0], config["gui_location"][1]],
-            width=1000,
-            height=500,
-        ):
-            dpg.set_global_font_scale(2)
-            dpg.add_button(label="Rerun", callback=rerun_callback)
-            dpg.add_button(label="Continue", callback=continue_callback)
-            dpg.add_combo(
-                label="Selected scene",
-                items=scene_names,
-                callback=scene_selection_callback,
-                default_value=config["scene_names"][0],
-            )
-            dpg.add_separator()
-            if len(self.widgets) != 0:
-                with dpg.collapsing_header(
-                    label=f"{config['scene_names'][0]} widgets",
-                    default_open=True,
-                ):
-                    for widget_config in self.widgets:
-                        widget_config_copy = widget_config.copy()
-                        name = widget_config_copy["name"]
-                        widget = widget_config_copy["widget"]
-                        if widget != "separator":
-                            del widget_config_copy["name"]
-                            del widget_config_copy["widget"]
-                            getattr(dpg, f"add_{widget}")(
-                                label=name, **widget_config_copy
-                            )
-                        else:
-                            dpg.add_separator()
-
-        if not update:
-            dpg.start_dearpygui()
+        pass
 
     def update_to_time(self, t: float) -> None:
         dt = t - self.last_t
@@ -1792,40 +1494,13 @@ class Scene:
         self.renderer.file_writer.add_sound(sound_file, time, gain, **kwargs)
 
     def on_mouse_motion(self, point: Point3D, d_point: Point3D) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        assert isinstance(self.renderer, OpenGLRenderer)
-        self.mouse_point.move_to(point)
-        if SHIFT_VALUE in self.renderer.pressed_keys:
-            shift = -d_point
-            shift[0] *= self.camera.get_width() / 2
-            shift[1] *= self.camera.get_height() / 2
-            transform = self.camera.inverse_rotation_matrix
-            shift = np.dot(np.transpose(transform), shift)
-            self.camera.shift(shift)
+        pass
 
     def on_mouse_scroll(self, point: Point3D, offset: Point3D) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        if not config.use_projection_stroke_shaders:
-            factor = 1 + np.arctan(-2.1 * offset[1])
-            self.camera.scale(factor, about_point=self.camera_target)
-        self.mouse_scroll_orbit_controls(point, offset)
+        pass
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        try:
-            char = chr(symbol)
-        except OverflowError:
-            logger.warning("The value of the pressed key is too large.")
-            return
-
-        if char == "r":
-            self.camera.to_default_state()
-            self.camera_target = np.array([0, 0, 0], dtype=np.float32)
-        elif char == "q":
-            self.quit_interaction = True
-        else:
-            if char in self.key_to_function_map:
-                self.key_to_function_map[char]()
+        pass
 
     def on_key_release(self, symbol: int, modifiers: int) -> None:
         pass
@@ -1837,28 +1512,10 @@ class Scene:
         buttons: int,
         modifiers: int,
     ) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        self.mouse_drag_point.move_to(point)
-        if buttons == 1:
-            self.camera.increment_theta(-d_point[0])
-            self.camera.increment_phi(d_point[1])
-        elif buttons == 4:
-            camera_x_axis = self.camera.model_matrix[:3, 0]
-            horizontal_shift_vector = -d_point[0] * camera_x_axis
-            vertical_shift_vector = -d_point[1] * np.cross(OUT, camera_x_axis)
-            total_shift_vector = horizontal_shift_vector + vertical_shift_vector
-            self.camera.shift(1.1 * total_shift_vector)
-
-        self.mouse_drag_orbit_controls(point, d_point, buttons, modifiers)
+        pass
 
     def mouse_scroll_orbit_controls(self, point: Point3D, offset: Point3D) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        camera_to_target = self.camera_target - self.camera.get_position()
-        camera_to_target *= np.sign(offset[1])
-        shift_vector = 0.01 * camera_to_target
-        self.camera.model_matrix = (
-            opengl.translation_matrix(*shift_vector) @ self.camera.model_matrix
-        )
+        pass
 
     def mouse_drag_orbit_controls(
         self,
@@ -1867,82 +1524,10 @@ class Scene:
         buttons: int,
         modifiers: int,
     ) -> None:
-        assert isinstance(self.camera, OpenGLCamera)
-        # Left click drag.
-        if buttons == 1:
-            # Translate to target the origin and rotate around the z axis.
-            self.camera.model_matrix = (
-                opengl.rotation_matrix(z=-d_point[0])
-                @ opengl.translation_matrix(*-self.camera_target)
-                @ self.camera.model_matrix
-            )
-
-            # Rotation off of the z axis.
-            camera_position = self.camera.get_position()
-            camera_y_axis = self.camera.model_matrix[:3, 1]
-            axis_of_rotation = space_ops.normalize(
-                np.cross(camera_y_axis, camera_position),
-            )
-            rotation_matrix = space_ops.rotation_matrix(
-                d_point[1],
-                axis_of_rotation,
-                homogeneous=True,
-            )
-
-            maximum_polar_angle = self.camera.maximum_polar_angle
-            minimum_polar_angle = self.camera.minimum_polar_angle
-
-            potential_camera_model_matrix = rotation_matrix @ self.camera.model_matrix
-            potential_camera_location = potential_camera_model_matrix[:3, 3]
-            potential_camera_y_axis = potential_camera_model_matrix[:3, 1]
-            sign = (
-                np.sign(potential_camera_y_axis[2])
-                if potential_camera_y_axis[2] != 0
-                else 1
-            )
-            potential_polar_angle = sign * np.arccos(
-                potential_camera_location[2]
-                / np.linalg.norm(potential_camera_location),
-            )
-            if minimum_polar_angle <= potential_polar_angle <= maximum_polar_angle:
-                self.camera.model_matrix = potential_camera_model_matrix
-            else:
-                sign = np.sign(camera_y_axis[2]) if camera_y_axis[2] != 0 else 1
-                current_polar_angle = sign * np.arccos(
-                    camera_position[2] / np.linalg.norm(camera_position),
-                )
-                if potential_polar_angle > maximum_polar_angle:
-                    polar_angle_delta = maximum_polar_angle - current_polar_angle
-                else:
-                    polar_angle_delta = minimum_polar_angle - current_polar_angle
-                rotation_matrix = space_ops.rotation_matrix(
-                    polar_angle_delta,
-                    axis_of_rotation,
-                    homogeneous=True,
-                )
-                self.camera.model_matrix = rotation_matrix @ self.camera.model_matrix
-
-            # Translate to target the original target.
-            self.camera.model_matrix = (
-                opengl.translation_matrix(*self.camera_target)
-                @ self.camera.model_matrix
-            )
-        # Right click drag.
-        elif buttons == 4:
-            camera_x_axis = self.camera.model_matrix[:3, 0]
-            horizontal_shift_vector = -d_point[0] * camera_x_axis
-            vertical_shift_vector = -d_point[1] * np.cross(OUT, camera_x_axis)
-            total_shift_vector = horizontal_shift_vector + vertical_shift_vector
-
-            self.camera.model_matrix = (
-                opengl.translation_matrix(*total_shift_vector)
-                @ self.camera.model_matrix
-            )
-            self.camera_target += total_shift_vector
+        pass
 
     def set_key_function(self, char: str, func: Callable[[], Any]) -> None:
-        self.key_to_function_map[char] = func
+        pass
 
     def on_mouse_press(self, point: Point3D, button: str, modifiers: int) -> None:
-        for func in self.mouse_press_callbacks:
-            func()
+        pass

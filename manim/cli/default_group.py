@@ -90,10 +90,7 @@ class DefaultGroup(cloup.Group):
         list[str]
             The parsed arguments.
         """
-        if not args and self.default_if_no_args and self.default_cmd_name:
-            args.insert(0, self.default_cmd_name)
-        parsed_args: list[str] = super().parse_args(ctx, args)
-        return parsed_args
+        pass
 
     def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
         """Get a command function by its name, by forwarding the arguments to
@@ -113,11 +110,7 @@ class DefaultGroup(cloup.Group):
         :class:`click.Command` | None
             The command, if found. Otherwise, ``None``.
         """
-        if cmd_name not in self.commands and self.default_cmd_name:
-            # No command name matched.
-            ctx.meta["arg0"] = cmd_name
-            cmd_name = self.default_cmd_name
-        return super().get_command(ctx, cmd_name)
+        pass
 
     def resolve_command(
         self, ctx: Context, args: list[str]
@@ -149,12 +142,7 @@ class DefaultGroup(cloup.Group):
         cmd_args : list[str]
             The rest of the arguments to be passed to ``cmd``.
         """
-        cmd_name, cmd, args = super().resolve_command(ctx, args)
-        if "arg0" in ctx.meta:
-            args.insert(0, ctx.meta["arg0"])
-            if cmd is not None:
-                cmd_name = cmd.name
-        return cmd_name, cmd, args
+        pass
 
     @deprecated
     def command(
@@ -193,8 +181,6 @@ class DefaultGroup(cloup.Group):
         )
 
         def _decorator(f: Callable) -> Command:
-            cmd = decorator(f)
-            self.set_default_command(cmd)
-            return cmd
+            pass
 
         return _decorator

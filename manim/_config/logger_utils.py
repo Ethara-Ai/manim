@@ -186,17 +186,4 @@ class JSONFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         """Format the record in a custom JSON format."""
-        record_c = copy.deepcopy(record)
-        if record_c.args:
-            if isinstance(record_c.args, dict):
-                for arg in record_c.args:
-                    record_c.args[arg] = "<>"
-            else:
-                record_c.args = ("<>",) * len(record_c.args)
-        return json.dumps(
-            {
-                "levelname": record_c.levelname,
-                "module": record_c.module,
-                "message": super().format(record_c),
-            },
-        )
+        pass

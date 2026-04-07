@@ -180,7 +180,7 @@ class VMobject(Mobject):
     # OpenGL compatibility
     @property
     def n_points_per_curve(self) -> int:
-        return self.n_points_per_cubic_curve
+        pass
 
     def get_group_class(self) -> type[VGroup]:
         return VGroup
@@ -385,8 +385,7 @@ class VMobject(Mobject):
                     line.set_cap_style(CapStyleType.ROUND)
                     self.add(line)
         """
-        self.cap_style = cap_style
-        return self
+        pass
 
     def set_background_stroke(self, **kwargs) -> Self:
         kwargs["background"] = True
@@ -636,11 +635,7 @@ class VMobject(Mobject):
     color: ManimColor = property(get_color, set_color)
 
     def nonempty_submobjects(self) -> Sequence[VMobject]:
-        return [
-            submob
-            for submob in self.submobjects
-            if len(submob.submobjects) != 0 or len(submob.points) != 0
-        ]
+        pass
 
     def split(self) -> list[VMobject]:
         result: list[VMobject] = [self] if len(self.points) > 0 else []
@@ -751,16 +746,7 @@ class VMobject(Mobject):
         return self.sheen_factor
 
     def get_gradient_start_and_end_points(self) -> tuple[Point3D, Point3D]:
-        if self.shade_in_3d:
-            return get_3d_vmob_gradient_start_and_end_points(self)
-        else:
-            direction = self.get_sheen_direction()
-            c = self.get_center()
-            bases = np.array(
-                [self.get_edge_center(vect) - c for vect in [RIGHT, UP, OUT]],
-            ).transpose()
-            offset = np.dot(bases, direction)
-            return (c - offset, c + offset)
+        pass
 
     def color_using_background_image(self, background_image: Image | str) -> Self:
         self.background_image: Image | str = background_image
@@ -773,8 +759,7 @@ class VMobject(Mobject):
         return self.background_image
 
     def match_background_image(self, vmobject: VMobject) -> Self:
-        self.color_using_background_image(vmobject.get_background_image())
-        return self
+        pass
 
     def set_shade_in_3d(
         self, value: bool = True, z_index_as_group: bool = False
@@ -914,7 +899,7 @@ class VMobject(Mobject):
 
     # what type is curves?
     def add_cubic_bezier_curves(self, curves) -> None:
-        self.append_points(curves.flatten())
+        pass
 
     def add_cubic_bezier_curve_to(
         self,
@@ -1015,29 +1000,7 @@ class VMobject(Mobject):
         ValueError
             If 0 or more than 2 points are given.
         """
-        # TODO remove the value error and just add two parameters with one optional
-        if len(points) == 1:
-            handle2 = None
-            new_anchor = points[0]
-        elif len(points) == 2:
-            handle2, new_anchor = points
-        else:
-            name = sys._getframe(0).f_code.co_name
-            raise ValueError(f"Only call {name} with 1 or 2 points")
-
-        if self.has_new_path_started():
-            self.add_line_to(new_anchor)
-        else:
-            self.throw_error_if_no_points()
-            last_h2, last_a2 = self.points[-2:]
-            last_tangent = last_a2 - last_h2
-            handle1 = last_a2 + last_tangent
-            if handle2 is None:
-                to_anchor_vect = new_anchor - last_a2
-                new_tangent = rotate_vector(last_tangent, PI, axis=to_anchor_vect)
-                handle2 = new_anchor - new_tangent
-            self.append_points([last_a2, handle1, handle2, new_anchor])
-        return self
+        pass
 
     def has_new_path_started(self) -> bool:
         nppcc = self.n_points_per_cubic_curve  # 4
@@ -1052,8 +1015,7 @@ class VMobject(Mobject):
         return self.consider_points_equals(self.points[0], self.points[-1])
 
     def close_path(self) -> None:
-        if not self.is_closed():
-            self.add_line_to(self.get_subpaths()[-1][0])
+        pass
 
     def add_points_as_corners(self, points: Point3DLike_Array) -> Self:
         """Append multiple straight lines at the end of
@@ -1192,9 +1154,7 @@ class VMobject(Mobject):
         return self.change_anchor_mode("jagged")
 
     def add_subpath(self, points: CubicBezierPathLike) -> Self:
-        assert len(points) % 4 == 0
-        self.append_points(points)
-        return self
+        pass
 
     def append_vectorized_mobject(self, vectorized_mobject: VMobject) -> None:
         if self.has_new_path_started():
@@ -1464,9 +1424,7 @@ class VMobject(Mobject):
         length : :class:`float`
             The length of the nth curve.
         """
-        _, length = self.get_nth_curve_function_with_length(n, sample_points)
-
-        return length
+        pass
 
     def get_nth_curve_function_with_length(
         self,
@@ -1516,10 +1474,7 @@ class VMobject(Mobject):
         Iterable[Callable[[float], Point3D]]
             The functions for the curves.
         """
-        num_curves = self.get_num_curves()
-
-        for n in range(num_curves):
-            yield self.get_nth_curve_function(n)
+        pass
 
     def get_curve_functions_with_lengths(
         self, **kwargs
@@ -1627,37 +1582,7 @@ class VMobject(Mobject):
         :exc:`Exception`
             If the :class:`VMobject` has no points.
         """
-        self.throw_error_if_no_points()
-
-        # Iterate over each bezier curve that the ``VMobject`` is composed of, checking
-        # if the point lies on that curve. If it does not lie on that curve, add
-        # the whole length of the curve to ``target_length`` and move onto the next
-        # curve. If the point does lie on the curve, add how far along the curve
-        # the point is to ``target_length``.
-        # Then, divide ``target_length`` by the total arc length of the shape to get
-        # the proportion along the ``VMobject`` the point is at.
-
-        num_curves = self.get_num_curves()
-        total_length = self.get_arc_length()
-        target_length = 0
-        for n in range(num_curves):
-            control_points = self.get_nth_curve_points(n)
-            length = self.get_nth_curve_length(n)
-            proportions_along_bezier = proportions_along_bezier_curve_for_point(
-                point,
-                control_points,
-            )
-            if len(proportions_along_bezier) > 0:
-                proportion_along_nth_curve = max(proportions_along_bezier)
-                target_length += length * proportion_along_nth_curve
-                break
-            target_length += length
-        else:
-            raise ValueError(f"Point {point} does not lie on this curve.")
-
-        alpha = target_length / total_length
-
-        return alpha
+        pass
 
     def get_anchors_and_handles(self) -> list[Point3D_Array]:
         """Returns anchors1, handles1, handles2, anchors2,
@@ -2620,8 +2545,7 @@ class VDict(VMobject, metaclass=ConvertToOpenGL):
             for submob in my_dict.get_all_submobjects():
                 self.play(Create(submob))
         """
-        submobjects = self.submob_dict.values()
-        return submobjects
+        pass
 
     def add_key_value_pair(self, key: Hashable, value: VMobject) -> None:
         """A utility function used by :meth:`add` to add the key-value pair
@@ -2689,11 +2613,11 @@ class VectorizedPoint(VMobject, metaclass=ConvertToOpenGL):
 
     @basecls.width.getter
     def width(self) -> float:
-        return self.artificial_width
+        pass
 
     @basecls.height.getter
     def height(self) -> float:
-        return self.artificial_height
+        pass
 
     def get_location(self) -> Point3D:
         return np.array(self.points[0])

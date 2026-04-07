@@ -201,10 +201,7 @@ class Mobject:
             The function returning the override animation or ``None`` if no such animation
             override is defined.
         """
-        if animation_class in cls.animation_overrides:
-            return cls.animation_overrides[animation_class]
-
-        return None
+        pass
 
     @classmethod
     def _add_intrinsic_animation_overrides(cls) -> None:
@@ -297,13 +294,7 @@ class Mobject:
                     Text.set_default(color=WHITE)
 
         """
-        if kwargs:
-            # Apparently mypy does not correctly understand `partialmethod`:
-            #   see https://github.com/python/mypy/issues/8619
-            cls.__init__ = partialmethod(cls.__init__, **kwargs)  # type: ignore[assignment]
-        else:
-            # error: Cannot assign to a method  [method-assign]
-            cls.__init__ = cls._original__init__
+        pass
 
     @property
     def animate(self) -> _AnimationBuilder | Self:
@@ -403,7 +394,7 @@ class Mobject:
              :class:`~.ValueTracker` with updaters instead (see :meth:`.add_updater`).
 
         """
-        return _AnimationBuilder(self)
+        pass
 
     @property
     def always(self) -> Self:
@@ -438,8 +429,7 @@ class Mobject:
                         self.add(sq, t)
                         self.play(sq.animate.to_edge(RIGHT))
         """
-        # can't use typing.cast because Self is under TYPE_CHECKING
-        return _UpdaterBuilder(self)  # type: ignore[return-value]
+        pass
 
     def __deepcopy__(self, clone_from_id: dict[int, Mobject]) -> Self:
         cls = self.__class__
@@ -718,10 +708,7 @@ class Mobject:
             >>> mob.foo
             0
         """
-        for attr, value in kwargs.items():
-            setattr(self, attr, value)
-
-        return self
+        pass
 
     def __getattr__(self, attr: str) -> types.MethodType:
         # Add automatic compatibility layer
@@ -736,14 +723,7 @@ class Mobject:
             to_get = attr[4:]
 
             def getter(self: Mobject) -> Any:
-                warnings.warn(
-                    "This method is not guaranteed to stay around. Please prefer "
-                    "getting the attribute normally.",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-
-                return getattr(self, to_get)
+                pass
 
             # Return a bound method
             return types.MethodType(getter, self)
@@ -753,16 +733,7 @@ class Mobject:
             to_set = attr[4:]
 
             def setter(self: Mobject, value: Any) -> Mobject:
-                warnings.warn(
-                    "This method is not guaranteed to stay around. Please prefer "
-                    "setting the attribute normally or with Mobject.set().",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-
-                setattr(self, to_set, value)
-
-                return self
+                pass
 
             # Return a bound method
             return types.MethodType(setter, self)
@@ -799,12 +770,11 @@ class Mobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the X dimension
-        return self.length_over_dim(0)
+        pass
 
     @width.setter
     def width(self, value: float) -> None:
-        self.scale_to_fit_width(value)
+        pass
 
     @property
     def height(self) -> float:
@@ -835,12 +805,11 @@ class Mobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the Y dimension
-        return self.length_over_dim(1)
+        pass
 
     @height.setter
     def height(self, value: float) -> None:
-        self.scale_to_fit_height(value)
+        pass
 
     @property
     def depth(self) -> float:
@@ -855,12 +824,11 @@ class Mobject:
         :meth:`length_over_dim`
 
         """
-        # Get the length across the Z dimension
-        return self.length_over_dim(2)
+        pass
 
     @depth.setter
     def depth(self, value: float) -> None:
-        self.scale_to_fit_depth(value)
+        pass
 
     # Can't be staticmethod because of point_cloud_mobject.py
     def get_array_attrs(self) -> list[str]:
@@ -968,12 +936,7 @@ class Mobject:
         :meth:`has_time_based_updater`
 
         """
-        rv: list[_TimeBasedUpdater] = []
-        for updater in self.updaters:
-            if "dt" in inspect.signature(updater).parameters:
-                time_based_updater = cast(_TimeBasedUpdater, updater)
-                rv.append(time_based_updater)
-        return rv
+        pass
 
     def has_time_based_updater(self) -> bool:
         """Test if ``self`` has a time based updater.
@@ -1251,8 +1214,7 @@ class Mobject:
         :meth:`family_members_with_points`
 
         """
-        for mob in self.family_members_with_points():
-            func(mob)
+        pass
 
     def shift(self, *vectors: Vector3DLike) -> Self:
         """Shift by the given vectors.
@@ -1334,7 +1296,7 @@ class Mobject:
 
     def rotate_about_origin(self, angle: float, axis: Vector3DLike = OUT) -> Self:
         """Rotates the :class:`~.Mobject` about the ORIGIN, which is at [0,0,0]."""
-        return self.rotate(angle, axis, about_point=ORIGIN)
+        pass
 
     def rotate(
         self,
@@ -1462,8 +1424,7 @@ class Mobject:
             about_point = ORIGIN
 
         def multi_mapping_function(points: Point3D_Array) -> Point3D_Array:
-            result: Point3D_Array = np.apply_along_axis(function, 1, points)
-            return result
+            pass
 
         self.apply_points_function_about_point(
             multi_mapping_function,
@@ -1473,13 +1434,10 @@ class Mobject:
         return self
 
     def apply_function_to_position(self, function: MappingFunction) -> Self:
-        self.move_to(function(self.get_center()))
-        return self
+        pass
 
     def apply_function_to_submobject_positions(self, function: MappingFunction) -> Self:
-        for submob in self.submobjects:
-            submob.apply_function_to_position(function)
-        return self
+        pass
 
     def apply_matrix(
         self,
@@ -1533,9 +1491,7 @@ class Mobject:
         """
 
         def R3_func(point: Point3D) -> Point3D:
-            x, y, z = point
-            xy_complex = function(complex(x, y))
-            return np.array([xy_complex.real, xy_complex.imag, z])
+            pass
 
         return self.apply_function(
             R3_func, about_point=about_point, about_edge=about_edge
@@ -1550,7 +1506,7 @@ class Mobject:
         """This can make transition animations nicer"""
 
         def repeat_array(array: Point3D_Array) -> Point3D_Array:
-            return reduce(lambda a1, a2: np.append(a1, a2, axis=0), [array] * count)
+            pass
 
         for mob in self.family_members_with_points():
             mob.apply_over_attr_arrays(repeat_array)
@@ -1580,8 +1536,7 @@ class Mobject:
         return self
 
     def pose_at_angle(self, **kwargs: Any) -> Self:
-        self.rotate(TAU / 14, RIGHT + UP, **kwargs)
-        return self
+        pass
 
     # Positioning methods
 
@@ -1726,28 +1681,13 @@ class Mobject:
         return self
 
     def shift_onto_screen(self, **kwargs: Any) -> Self:
-        space_lengths = [config["frame_x_radius"], config["frame_y_radius"]]
-        for vect in UP, DOWN, LEFT, RIGHT:
-            dim = np.argmax(np.abs(vect))
-            buff = kwargs.get("buff", DEFAULT_MOBJECT_TO_EDGE_BUFFER)
-            max_val = space_lengths[dim] - buff
-            edge_center = self.get_edge_center(vect)
-            if np.dot(edge_center, vect) > max_val:
-                self.to_edge(vect, **kwargs)
-        return self
+        pass
 
     def is_off_screen(self) -> bool:
-        if self.get_left()[0] > config["frame_x_radius"]:
-            return True
-        if self.get_right()[0] < -config["frame_x_radius"]:
-            return True
-        if self.get_bottom()[1] > config["frame_y_radius"]:
-            return True
-        rv: bool = self.get_top()[1] < -config["frame_y_radius"]
-        return rv
+        pass
 
     def stretch_about_point(self, factor: float, dim: int, point: Point3DLike) -> Self:
-        return self.stretch(factor, dim, about_point=point)
+        pass
 
     def rescale_to_fit(
         self, length: float, dim: int, stretch: bool = False, **kwargs: Any
@@ -1834,7 +1774,7 @@ class Mobject:
             >>> sq.width
             np.float64(5.0)
         """
-        return self.rescale_to_fit(height, 1, stretch=False, **kwargs)
+        pass
 
     def stretch_to_fit_height(self, height: float, **kwargs: Any) -> Self:
         """Stretches the :class:`~.Mobject` to fit a height, not keeping width/depth proportional.
@@ -1863,7 +1803,7 @@ class Mobject:
 
     def scale_to_fit_depth(self, depth: float, **kwargs: Any) -> Self:
         """Scales the :class:`~.Mobject` to fit a depth while keeping width/height proportional."""
-        return self.rescale_to_fit(depth, 2, stretch=False, **kwargs)
+        pass
 
     def stretch_to_fit_depth(self, depth: float, **kwargs: Any) -> Self:
         """Stretches the :class:`~.Mobject` to fit a depth, not keeping width/height proportional."""
@@ -1880,7 +1820,7 @@ class Mobject:
 
     def set_x(self, x: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set x value of the center of the :class:`~.Mobject` (``int`` or ``float``)"""
-        return self.set_coord(x, 0, direction)
+        pass
 
     def set_y(self, y: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set y value of the center of the :class:`~.Mobject` (``int`` or ``float``)"""
@@ -1888,13 +1828,10 @@ class Mobject:
 
     def set_z(self, z: float, direction: Vector3DLike = ORIGIN) -> Self:
         """Set z value of the center of the :class:`~.Mobject` (``int`` or ``float``)"""
-        return self.set_coord(z, 2, direction)
+        pass
 
     def space_out_submobjects(self, factor: float = 1.5, **kwargs: Any) -> Self:
-        self.scale(factor, **kwargs)
-        for submob in self.submobjects:
-            submob.scale(1.0 / factor)
-        return self
+        pass
 
     def move_to(
         self,
@@ -2012,16 +1949,12 @@ class Mobject:
         return self
 
     def add_background_rectangle_to_submobjects(self, **kwargs: Any) -> Self:
-        for submobject in self.submobjects:
-            submobject.add_background_rectangle(**kwargs)
-        return self
+        pass
 
     def add_background_rectangle_to_family_members_with_points(
         self, **kwargs: Any
     ) -> Self:
-        for mob in self.family_members_with_points():
-            mob.add_background_rectangle(**kwargs)
-        return self
+        pass
 
     # Color functions
 
@@ -2063,13 +1996,7 @@ class Mobject:
         inner_color: ParsableManimColor = WHITE,
         outer_color: ParsableManimColor = BLACK,
     ) -> Self:
-        self.set_submobject_colors_by_radial_gradient(
-            center,
-            radius,
-            inner_color,
-            outer_color,
-        )
-        return self
+        pass
 
     def set_submobject_colors_by_gradient(self, *colors: ParsableManimColor) -> Self:
         if len(colors) == 0:
@@ -2091,33 +2018,15 @@ class Mobject:
         inner_color: ParsableManimColor = WHITE,
         outer_color: ParsableManimColor = BLACK,
     ) -> Self:
-        if center is None:
-            center = self.get_center()
-
-        for mob in self.family_members_with_points():
-            t = np.linalg.norm(mob.get_center() - center) / radius
-            t = min(t, 1)
-            mob_color = interpolate_color(
-                ManimColor(inner_color), ManimColor(outer_color), t
-            )
-            mob.set_color(mob_color, family=False)
-
-        return self
+        pass
 
     def to_original_color(self) -> Self:
-        self.set_color(self.color)
-        return self
+        pass
 
     def fade_to(
         self, color: ParsableManimColor, alpha: float, family: bool = True
     ) -> Self:
-        if self.get_num_points() > 0:
-            new_color = interpolate_color(self.get_color(), ManimColor(color), alpha)
-            self.set_color(new_color, family=False)
-        if family:
-            for submob in self.submobjects:
-                submob.fade_to(color, alpha)
-        return self
+        pass
 
     def fade(self, darkness: float = 0.5, family: bool = True) -> Self:
         if family:
@@ -2183,11 +2092,7 @@ class Mobject:
         return rv
 
     def nonempty_submobjects(self) -> Sequence[Mobject]:
-        return [
-            submob
-            for submob in self.submobjects
-            if len(submob.submobjects) != 0 or len(submob.points) != 0
-        ]
+        pass
 
     def get_merged_array(self, array_attr: str) -> np.ndarray:
         """Return all of a given attribute from this mobject and all submobjects.
@@ -2305,7 +2210,7 @@ class Mobject:
                     self.wait()
 
         """
-        return self.point_from_proportion(0.5)
+        pass
 
     def get_top(self) -> Point3D:
         """Get top Point3Ds of a box bounding the :class:`~.Mobject`"""
@@ -2325,11 +2230,11 @@ class Mobject:
 
     def get_zenith(self) -> Point3D:
         """Get zenith Point3Ds of a box bounding a 3D :class:`~.Mobject`."""
-        return self.get_edge_center(OUT)
+        pass
 
     def get_nadir(self) -> Point3D:
         """Get nadir (opposite the zenith) Point3Ds of a box bounding a 3D :class:`~.Mobject`."""
-        return self.get_edge_center(IN)
+        pass
 
     def length_over_dim(self, dim: int) -> float:
         """Measure the length of an :class:`~.Mobject` in a certain direction."""
@@ -2346,7 +2251,7 @@ class Mobject:
 
     def get_x(self, direction: Vector3DLike = ORIGIN) -> float:
         """Returns x Point3D of the center of the :class:`~.Mobject` as ``float``"""
-        return self.get_coord(0, direction)
+        pass
 
     def get_y(self, direction: Vector3DLike = ORIGIN) -> float:
         """Returns y Point3D of the center of the :class:`~.Mobject` as ``float``"""
@@ -2354,7 +2259,7 @@ class Mobject:
 
     def get_z(self, direction: Vector3DLike = ORIGIN) -> float:
         """Returns z Point3D of the center of the :class:`~.Mobject` as ``float``"""
-        return self.get_coord(2, direction)
+        pass
 
     def get_start(self) -> Point3D:
         """Returns the point, where the stroke that surrounds the :class:`~.Mobject` starts."""
@@ -2404,7 +2309,7 @@ class Mobject:
 
     def match_color(self, mobject: Mobject) -> Self:
         """Match the color with the color of another :class:`~.Mobject`."""
-        return self.set_color(mobject.get_color())
+        pass
 
     def match_dim_size(self, mobject: Mobject, dim: int, **kwargs: Any) -> Self:
         """Match the specified dimension with the dimension of another :class:`~.Mobject`."""
@@ -2426,23 +2331,19 @@ class Mobject:
         self, mobject: Mobject, dim: int, direction: Vector3DLike = ORIGIN
     ) -> Self:
         """Match the Point3Ds with the Point3Ds of another :class:`~.Mobject`."""
-        return self.set_coord(
-            mobject.get_coord(dim, direction),
-            dim=dim,
-            direction=direction,
-        )
+        pass
 
     def match_x(self, mobject: Mobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match x coord. to the x coord. of another :class:`~.Mobject`."""
-        return self.match_coord(mobject, 0, direction)
+        pass
 
     def match_y(self, mobject: Mobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match y coord. to the x coord. of another :class:`~.Mobject`."""
-        return self.match_coord(mobject, 1, direction)
+        pass
 
     def match_z(self, mobject: Mobject, direction: Vector3DLike = ORIGIN) -> Self:
         """Match z coord. to the x coord. of another :class:`~.Mobject`."""
-        return self.match_coord(mobject, 2, direction)
+        pass
 
     def align_to(
         self,
@@ -2847,17 +2748,14 @@ class Mobject:
         if submob_func is None:
 
             def submob_func(m: Mobject) -> float:
-                return point_to_num_func(m.get_center())
+                pass
 
         self.submobjects.sort(key=submob_func)
         return self
 
     def shuffle(self, recursive: bool = False) -> None:
         """Shuffles the list of :attr:`submobjects`."""
-        if recursive:
-            for submob in self.submobjects:
-                submob.shuffle(recursive=True)
-        random.shuffle(self.submobjects)
+        pass
 
     def invert(self, recursive: bool = False) -> None:
         """Inverts the list of :attr:`submobjects`.
@@ -2905,11 +2803,11 @@ class Mobject:
                     self.add(s,s2)
 
         """
-        return self.arrange(*args, **kwargs)
+        pass
 
     def sort_submobjects(self, *args: Any, **kwargs: Any) -> Self:
         """Sort the :attr:`submobjects`"""
-        return self.sort(*args, **kwargs)
+        pass
 
     def shuffle_submobjects(self, *args: Any, **kwargs: Any) -> None:
         """Shuffles the order of :attr:`submobjects`
@@ -2927,7 +2825,7 @@ class Mobject:
                     s2.shift(DOWN)
                     self.play(Write(s), Write(s2))
         """
-        return self.shuffle(*args, **kwargs)
+        pass
 
     # Alignment
     def align_data(self, mobject: Mobject, skip_point_alignment: bool = False) -> None:
@@ -3053,7 +2951,7 @@ class Mobject:
         return self
 
     def repeat_submobject(self, submob: Mobject) -> Mobject:
-        return submob.copy()
+        pass
 
     def interpolate(
         self,
@@ -3332,11 +3230,7 @@ class Mobject:
                     self.add(tex)
                     self.add(circle)
         """
-        if family:
-            for submob in self.submobjects:
-                submob.set_z_index(z_index_value, family=family)
-        self.z_index = z_index_value
-        return self
+        pass
 
     def set_z_index_by_z_Point3D(self) -> Self:
         """Sets the :class:`~.Mobject`'s z Point3D to the value of :attr:`z_index`.
@@ -3346,9 +3240,7 @@ class Mobject:
         :class:`Mobject`
             The Mobject itself, after :attr:`z_index` is set. (Returns `self`.)
         """
-        z_coord = self.get_center()[-1]
-        self.set_z_index(z_coord)
-        return self
+        pass
 
 
 class Group(Mobject, metaclass=ConvertToOpenGL):
@@ -3400,17 +3292,7 @@ class _AnimationBuilder:
             )
 
         def update_target(*method_args: Any, **method_kwargs: Any) -> _AnimationBuilder:
-            if has_overridden_animation:
-                self.overridden_animation = method._override_animate(
-                    self.mobject,
-                    *method_args,
-                    anim_args=self.anim_args,
-                    **method_kwargs,
-                )
-            else:
-                self.methods.append(MethodWithArgs(method, method_args, method_kwargs))
-                method(*method_args, **method_kwargs)
-            return self
+            pass
 
         self.is_chaining = True
         self.cannot_pass_args = True
